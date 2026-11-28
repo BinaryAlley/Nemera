@@ -31,6 +31,7 @@ public class GetPluginsEndpointSummary : Summary<GetPluginsEndpoint, EmptyReques
         ResponseParam<PluginResponse>(r => r.LoadStatus, "The load status of the plugin.");
         ResponseParam<PluginResponse>(r => r.LoadError, "The error message when the plugin failed to load, if applicable.");
         ResponseParam<PluginResponse>(r => r.Settings, "The settings of the plugin.");
+        ResponseParam<PluginResponse>(r => r.IsOfficial, "Whether the plugin matches a trusted bundled plugin binary.");
 
         Response(200, "The list of detected plugins is returned.",
             example: new PluginResponse[] {
@@ -46,7 +47,8 @@ public class GetPluginsEndpointSummary : Summary<GetPluginsEndpoint, EmptyReques
                     {
                         { "preferredLanguage", "en" },
                         { "selectionStrategy", "first" }
-                    }
+                    },
+                    IsOfficial: true
                 )
             }
         );

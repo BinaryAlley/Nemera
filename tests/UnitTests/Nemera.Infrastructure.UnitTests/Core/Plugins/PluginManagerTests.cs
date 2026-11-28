@@ -15,16 +15,18 @@ namespace Nemera.Infrastructure.UnitTests.Core.Plugins;
 [ExcludeFromCodeCoverage]
 public class PluginManagerTests
 {
+    private PluginManager _sut = new([], [], new HashSet<Guid>());
+
     [Fact]
     public void GetPlugins_WhenCalled_ShouldReturnAllLoadedPlugins()
     {
         // Arrange
         IPlugin firstPlugin = CreatePlugin(Guid.NewGuid(), "First Plugin");
         IPlugin secondPlugin = CreatePlugin(Guid.NewGuid(), "Second Plugin");
-        PluginManager sut = new([firstPlugin, secondPlugin], []);
+        _sut = new([firstPlugin, secondPlugin], [], new HashSet<Guid>());
 
         // Act
-        IReadOnlyList<IPlugin> result = sut.GetPlugins();
+        IReadOnlyList<IPlugin> result = _sut.GetPlugins();
 
         // Assert
         Assert.Equal(2, result.Count);
@@ -36,10 +38,10 @@ public class PluginManagerTests
     public void GetPlugins_WhenNoPluginsWereLoaded_ShouldReturnEmptyList()
     {
         // Arrange
-        PluginManager sut = new([], []);
+        _sut = new([], [], new HashSet<Guid>());
 
         // Act
-        IReadOnlyList<IPlugin> result = sut.GetPlugins();
+        IReadOnlyList<IPlugin> result = _sut.GetPlugins();
 
         // Assert
         Assert.Empty(result);
@@ -51,10 +53,10 @@ public class PluginManagerTests
         // Arrange
         Guid pluginId = Guid.NewGuid();
         IPlugin expectedPlugin = CreatePlugin(pluginId, "Expected Plugin");
-        PluginManager sut = new([expectedPlugin, CreatePlugin(Guid.NewGuid(), "Other Plugin")], []);
+        _sut = new([expectedPlugin, CreatePlugin(Guid.NewGuid(), "Other Plugin")], [], new HashSet<Guid>());
 
         // Act
-        IPlugin? result = sut.GetPlugin(pluginId);
+        IPlugin? result = _sut.GetPlugin(pluginId);
 
         // Assert
         Assert.Same(expectedPlugin, result);
@@ -64,13 +66,41 @@ public class PluginManagerTests
     public void GetPlugin_WhenPluginWithIdWasNotLoaded_ShouldReturnNull()
     {
         // Arrange
-        PluginManager sut = new([CreatePlugin(Guid.NewGuid(), "Loaded Plugin")], []);
+        _sut = new([CreatePlugin(Guid.NewGuid(), "Loaded Plugin")], [], new HashSet<Guid>());
 
         // Act
-        IPlugin? result = sut.GetPlugin(Guid.NewGuid());
+        IPlugin? result = _sut.GetPlugin(Guid.NewGuid());
 
         // Assert
         Assert.Null(result);
+    }
+
+    [Fact]
+    public void IsOfficial_WhenPluginIsInTheOfficialSet_ShouldReturnTrue()
+    {
+        // Arrange
+        Guid pluginId = Guid.NewGuid();
+        _sut = new([CreatePlugin(pluginId, "Official Plugin")], [], new HashSet<Guid> { pluginId });
+
+        // Act
+        bool result = _sut.IsOfficial(pluginId);
+
+        // Assert
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void IsOfficial_WhenPluginIsNotInTheOfficialSet_ShouldReturnFalse()
+    {
+        // Arrange
+        Guid pluginId = Guid.NewGuid();
+        _sut = new([CreatePlugin(pluginId, "Unofficial Plugin")], [], new HashSet<Guid>());
+
+        // Act
+        bool result = _sut.IsOfficial(pluginId);
+
+        // Assert
+        Assert.False(result);
     }
 
     /// <summary>

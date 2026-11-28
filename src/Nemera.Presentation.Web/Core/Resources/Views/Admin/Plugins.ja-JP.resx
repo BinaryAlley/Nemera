@@ -165,4 +165,7 @@
   <data name="UploadFailed" xml:space="preserve">
     <value>アップロードに失敗しました</value>
   </data>
+  <data name="Official" xml:space="preserve">
+    <value>公式</value>
+  </data>
 </root>

@@ -165,4 +165,7 @@
   <data name="UploadFailed" xml:space="preserve">
     <value>Caricamento non riuscito</value>
   </data>
+  <data name="Official" xml:space="preserve">
+    <value>Ufficiale</value>
+  </data>
 </root>

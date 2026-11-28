@@ -6,6 +6,10 @@
         <DockerPublishLocally>False</DockerPublishLocally>
         <ProjectGuid>d4c61542-fc91-47fa-b1d2-11cc99617454</ProjectGuid>
     </PropertyGroup>
+    <PropertyGroup>
+        <!-- Keep the compose project's empty build output under the repository bin directory. -->
+        <OutputPath>$(RepoRoot)bin/docker-compose/$(Configuration)/</OutputPath>
+    </PropertyGroup>
     <ItemGroup>
         <None Include="docker-compose.override.yml">
             <DependentUpon>docker-compose.yml</DependentUpon>
@@ -14,6 +18,6 @@
             <DependentUpon>docker-compose.yml</DependentUpon>
         </None>
         <None Include="docker-compose.yml" />
-        <None Include=".dockerignore" />
+        <None Include="..\.dockerignore" />
     </ItemGroup>
 </Project>

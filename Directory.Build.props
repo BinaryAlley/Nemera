@@ -1,0 +1,6 @@
+<Project>
+    <!-- The repository root, used to keep every build output under the shared bin directory. -->
+    <PropertyGroup>
+        <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    </PropertyGroup>
+</Project>

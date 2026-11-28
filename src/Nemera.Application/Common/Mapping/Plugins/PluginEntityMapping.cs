@@ -16,9 +16,11 @@ public static class PluginEntityMapping
     /// Converts <paramref name="pluginEntity"/> to <see cref="PluginResponse"/>.
     /// </summary>
     /// <param name="pluginEntity">The repository entity to be converted.</param>
+    /// <param name="isOfficial">Whether the plugin matches a trusted bundled plugin binary.</param>
     /// <returns>The converted response.</returns>
-    public static PluginResponse ToResponse(this PluginEntity pluginEntity)
+    public static PluginResponse ToResponse(this PluginEntity pluginEntity, bool isOfficial)
     {
+        // Official status is supplied by the caller because it is derived from the running plugin manager, not from the persisted entity.
         return new PluginResponse(
             pluginEntity.Id,
             pluginEntity.Name,
@@ -27,7 +29,8 @@ public static class PluginEntityMapping
             pluginEntity.Description,
             pluginEntity.LoadStatus,
             pluginEntity.LoadError,
-            pluginEntity.ToSettings()
+            pluginEntity.ToSettings(),
+            isOfficial
         );
     }
 

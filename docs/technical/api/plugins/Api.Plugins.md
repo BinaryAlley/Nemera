@@ -66,6 +66,8 @@ GET api/v1/plugins
 200 Ok
 ```
 
+`isOfficial` is true when the plugin's main assembly matches a checksum from the append-only list of previous official releases, after the checksums in the deny list are removed. The checksum covers only the plugin's main assembly; the libraries and native files shipped next to it are not checksummed. An official release build also embeds and trusts the checksums of its own bundled plugins; a non-official build does not trust its own plugin binaries. A plugin that does not match, or whose checksum is denied, still loads and runs. The flag is informational only and never affects loading.
+
 ```json
 [
   {
@@ -76,6 +78,7 @@ GET api/v1/plugins
     "description": "Retrieves artist, album and track metadata from MusicBrainz.",
     "loadStatus": "Loaded",
     "loadError": null,
+    "isOfficial": true,
     "settings": {
       "BaseUrl": "https://musicbrainz.org/ws/2/",
       "DoesAllowPrivateBaseUrl": "false",

@@ -1,0 +1,4 @@
+# Bundled plugin trust list.
+# Each line identifies one shipped plugin binary: <assembly file name>|<SHA-256>.
+# The release workflow appends a line for every released plugin binary. Never remove an existing line, so older bundled versions remain Official.
+# Use BundledPlugins.deny.manifest to revoke a hash without removing its trust-list entry.

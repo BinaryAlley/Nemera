@@ -23,4 +23,11 @@ public interface IPluginManager
     /// <param name="pluginId">The unique identifier of the plugin.</param>
     /// <returns>The plugin, or <see langword="null"/> when no plugin with the provided Id was loaded.</returns>
     IPlugin? GetPlugin(Guid pluginId);
+
+    /// <summary>
+    /// Determines whether the loaded plugin identified by <paramref name="pluginId"/> matches a trusted bundled plugin binary.
+    /// </summary>
+    /// <param name="pluginId">The unique identifier of the plugin.</param>
+    /// <returns><see langword="true"/> when the plugin is official, <see langword="false"/> otherwise.</returns>
+    bool IsOfficial(Guid pluginId);
 }

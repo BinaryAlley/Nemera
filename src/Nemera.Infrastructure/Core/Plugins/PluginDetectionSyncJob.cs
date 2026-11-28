@@ -1,4 +1,7 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.Management;
 using Nemera.Application.Common.DataAccess.Entities.Plugins;
 using Nemera.Application.Common.DataAccess.UoW;
@@ -9,9 +12,6 @@ using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.SharedKernel.Common.Enums.Plugins;
 using Nemera.Infrastructure.Common.Models.DTO.Plugins;
 using Nemera.Plugins.Contracts.Core.Plugins;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +31,7 @@ internal sealed class PluginDetectionSyncJob : BackgroundService
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IPluginManager _pluginManager;
     private readonly IReadOnlyList<PluginLoadErrorDto> _loadErrors;
+    private readonly IReadOnlyList<string> _warnings;
     private readonly ILogger<PluginDetectionSyncJob> _logger;
 
     /// <summary>
@@ -39,12 +40,14 @@ internal sealed class PluginDetectionSyncJob : BackgroundService
     /// <param name="serviceScopeFactory">Injected factory for creating scopes in which services are requested.</param>
     /// <param name="pluginManager">Injected manager of the plugins loaded by the host application.</param>
     /// <param name="loadErrors">The errors that occurred while loading the plugins.</param>
+    /// <param name="warnings">The warnings that occurred while loading the plugins.</param>
     /// <param name="logger">Injected logger used for logging.</param>
-    public PluginDetectionSyncJob(IServiceScopeFactory serviceScopeFactory, IPluginManager pluginManager, IReadOnlyList<PluginLoadErrorDto> loadErrors, ILogger<PluginDetectionSyncJob> logger)
+    public PluginDetectionSyncJob(IServiceScopeFactory serviceScopeFactory, IPluginManager pluginManager, IReadOnlyList<PluginLoadErrorDto> loadErrors, IReadOnlyList<string> warnings, ILogger<PluginDetectionSyncJob> logger)
     {
         _serviceScopeFactory = serviceScopeFactory;
         _pluginManager = pluginManager;
         _loadErrors = loadErrors;
+        _warnings = warnings;
         _logger = logger;
     }
 
@@ -58,6 +61,11 @@ internal sealed class PluginDetectionSyncJob : BackgroundService
         foreach (PluginLoadErrorDto loadError in _loadErrors)
             if (_logger.IsEnabled(LogLevel.Warning))
                 _logger.LogWarning("Plugin load failure: {LoadError}", loadError.ErrorMessage);
+
+        // Warnings are informational and never stop the host. They cover trust verification and dependency resolution problems.
+        foreach (string warning in _warnings)
+            if (_logger.IsEnabled(LogLevel.Warning))
+                _logger.LogWarning("Plugin warning: {Warning}", warning);
 
         await using AsyncServiceScope asyncServiceScope = _serviceScopeFactory.CreateAsyncScope();
         IUnitOfWork unitOfWork = asyncServiceScope.ServiceProvider.GetRequiredService<IUnitOfWork>();

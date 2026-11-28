@@ -4,7 +4,6 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <BaseOutputPath>$(SolutionDir)..\bin\api\</BaseOutputPath>
         <IsPackable>false</IsPackable>
         <IsTestProject>false</IsTestProject>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -18,7 +17,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\plugins\Nemera.Plugins.Pdf\Nemera.Plugins.Pdf.csproj" />
         <ProjectReference Include="..\..\..\src\Nemera.Plugins.Contracts\Nemera.Plugins.Contracts.csproj" />
         <ProjectReference Include="..\..\Common\Nemera.Contracts.Fixtures\Nemera.Contracts.Fixtures.csproj" />
     </ItemGroup>

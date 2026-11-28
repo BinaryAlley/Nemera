@@ -32,6 +32,7 @@ These rules apply to every agent, on every task, in this repository. For C# code
 
 ## Completing the work
 
+- Test scope: decide once whether the change needs targeted tests or the full test suite. If the full suite is needed, run it once. If only targeted tests are needed, run only those. Never run targeted tests and then rerun the full suite for the same change, because that doubles the wait without adding coverage.
 - Never deliver an incomplete job while presenting it as done. A task is only done when every part of it is implemented, wired up, and verified to the same standard as the rest of the repository.
 - If a task is genuinely larger than what can be completed in a single pass, do not silently do a fraction of it and call it finished. Choose one of these, explicitly:
   - Delegate to subagents, one per subtask or workstream, and act as the coordinator/orchestrator: keep your own context for planning, dispatch, integration and verification, and let the subagents produce the bulk of the work.

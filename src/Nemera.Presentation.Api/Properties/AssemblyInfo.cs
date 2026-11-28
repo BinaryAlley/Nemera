@@ -17,4 +17,5 @@ using System.Runtime.InteropServices;
 [assembly: Guid("D910C582-3905-4DD3-8BCA-0CB30852704E")]
 
 [assembly: InternalsVisibleTo("Nemera.Presentation.Api.UnitTests")]
+[assembly: InternalsVisibleTo("Nemera.Presentation.Api.IntegrationTests")]
 [assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")]

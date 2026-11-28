@@ -1,39 +1,41 @@
 **/.classpath
 **/.dockerignore
 **/.env
-**/.git
+**/.git/
 **/.gitignore
+**/.idea/
+**/.opencode/
 **/.project
 **/.settings
 **/.toolstarget
-**/.vs
-**/.vscode
+**/.dsh/
+**/.vs/
+**/.vscode/
 **/*.*proj.user
 **/*.dbmdl
 **/*.jfm
+**/*.suo
+**/*.user
 **/azds.yaml
-**/bin
-**/charts
+**/bin/
+**/charts/
 **/docker-compose*
 **/Dockerfile*
-**/node_modules
+**/node_modules/
 **/npm-debug.log
-**/obj
+**/obj/
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE
 README.md
-!**/.gitignore
-!.git/HEAD
-!.git/config
-!.git/packed-refs
-!.git/refs/heads/**
+docs/
+tests/
 
-# AI
+# AI instruction files.
 **/AGENTS.[Mm][Dd]
 **/agents.[Mm][Dd]
 **/SKILL.[Mm][Dd]
 **/skill.[Mm][Dd]
 
-# Six Labors license key file: must always be present for build-time license validation
+# Six Labors license key file: must always be present for build-time license validation.
 !**/sixlabors.lic

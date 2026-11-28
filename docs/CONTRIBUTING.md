@@ -657,3 +657,6 @@ public void Add_WhenCalledWithVariousInputs_ShouldReturnExpectedSum(int a, int b
 
 ### Security Testing
 - Include tests that verify security measures (e.g., authentication, authorization)
+
+## Releasing
+Releases are cut only by the repository owner. The required GitHub environment, release branch ruleset, secrets, credential rotation and troubleshooting steps are documented in [Releasing](./technical/RELEASING.md).

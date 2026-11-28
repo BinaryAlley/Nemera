@@ -1,0 +1,19 @@
+# This image ships the published release artifacts, so the image contents are the same files the release workflow exported.
+# Build it with the published Web directory as the context:
+# docker build -t nemera-web -f src/Nemera.Presentation.Web/Dockerfile.release bin/web/publish
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+
+# Curl is used by the container healthcheck to probe the /health endpoints.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir /logs && chown -R app:app /logs
+
+USER app
+WORKDIR /app
+
+COPY --chown=app:app . .
+
+ENV ASPNETCORE_HTTP_PORTS=5012
+EXPOSE 5012
+ENTRYPOINT ["dotnet", "Nemera.Presentation.Web.dll"]

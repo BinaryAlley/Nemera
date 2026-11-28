@@ -3,7 +3,6 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
-        <BaseOutputPath>$(SolutionDir)..\bin\api\</BaseOutputPath>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <UserSecretsId>37d55c87-4374-4971-82e9-012fcaad1853</UserSecretsId>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -11,10 +10,13 @@
         <DockerfileTag>nemera-api</DockerfileTag>
         <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(OfficialReleaseBuild)' == 'true'">
+        <DefineConstants>$(DefineConstants);OFFICIAL_RELEASE_BUILD</DefineConstants>
+    </PropertyGroup>
     <PropertyGroup>
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     </PropertyGroup>
-  
+
     <ItemGroup>
         <Compile Include="..\AssemblyInfo_Shared.cs" Link="Properties\AssemblyInfo_Shared.cs" />
     </ItemGroup>
@@ -69,4 +71,31 @@
         <ProjectReference Include="..\Nemera.Infrastructure\Nemera.Infrastructure.csproj" />
         <ProjectReference Include="..\Nemera.DataAccess\Nemera.DataAccess.csproj" />
     </ItemGroup>
+
+    <PropertyGroup Condition="'$(BundledPluginsCurrentManifest)' != ''">
+        <!-- A relative current manifest path is resolved against the repository root, not the API project directory. -->
+        <_BundledPluginsCurrentManifestPath Condition="$([System.IO.Path]::IsPathRooted('$(BundledPluginsCurrentManifest)'))">$(BundledPluginsCurrentManifest)</_BundledPluginsCurrentManifestPath>
+        <_BundledPluginsCurrentManifestPath Condition="!$([System.IO.Path]::IsPathRooted('$(BundledPluginsCurrentManifest)'))">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\$(BundledPluginsCurrentManifest)'))</_BundledPluginsCurrentManifestPath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The API embeds the trust manifests, but it does not reference or catalog the plugin projects. The release orchestrator generates and passes the current manifest. -->
+        <EmbeddedResource Include="..\..\build\BundledPlugins.manifest" LogicalName="Nemera.Presentation.Api.BundledPlugins.historical.manifest" Link="Core\Plugins\BundledPlugins.historical.manifest" />
+        <EmbeddedResource Include="..\..\build\BundledPlugins.deny.manifest" LogicalName="Nemera.Presentation.Api.BundledPlugins.deny.manifest" Link="Core\Plugins\BundledPlugins.deny.manifest" />
+        <EmbeddedResource Include="$(_BundledPluginsCurrentManifestPath)" LogicalName="Nemera.Presentation.Api.BundledPlugins.current.manifest" Link="Core\Plugins\BundledPlugins.current.manifest" Condition="'$(_BundledPluginsCurrentManifestPath)' != ''" />
+    </ItemGroup>
+
+    <!-- Official release builds receive the current manifest from build.proj. The API does not know the bundled plugin catalog. -->
+    <Target Name="ValidateBundledPluginsCurrentManifest" BeforeTargets="AssignTargetPaths" Condition="'$(OfficialReleaseBuild)' == 'true'">
+        <Error Condition="'$(_BundledPluginsCurrentManifestPath)' == ''" Text="Official release builds require the current bundled plugin manifest. Build the API through build.proj so the plugin binaries are hashed first." />
+        <Error Condition="'$(_BundledPluginsCurrentManifestPath)' != '' And !Exists('$(_BundledPluginsCurrentManifestPath)')" Text="The current bundled plugin manifest '$(_BundledPluginsCurrentManifestPath)' does not exist. Build the API through build.proj so the plugin binaries are hashed first." />
+    </Target>
+
+    <!-- Publishing uses the plugins folder already populated by the build, unless the orchestrator has already deployed the plugins. -->
+    <Target Name="CopyBundledPluginsToPublish" AfterTargets="Publish" Condition="'$(BundledPluginsPredeployed)' != 'true'">
+        <ItemGroup>
+            <_BundledPluginPublishFile Include="$(TargetDir)plugins/**/*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(_BundledPluginPublishFile)" DestinationFolder="$(PublishDir)plugins/%(RecursiveDir)" SkipUnchangedFiles="true" />
+    </Target>
 </Project>

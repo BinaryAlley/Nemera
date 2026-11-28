@@ -3,7 +3,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
-        <BaseOutputPath>$(SolutionDir)..\bin\web\</BaseOutputPath>
+        <BaseOutputPath>$(RepoRoot)bin/web/</BaseOutputPath>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <WarningsNotAsErrors>$(WarningsNotAsErrors);EXTEXP0018</WarningsNotAsErrors>
         <UserSecretsId>10a94da9-18ed-4c70-a9da-b461e08958c4</UserSecretsId>

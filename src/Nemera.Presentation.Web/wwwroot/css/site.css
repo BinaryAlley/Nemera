@@ -2516,3 +2516,17 @@ html.audio-player-initializing .audio-player-container {
         animation: none;
     }
 }
+
+/* Informational badge for a loaded bundled plugin whose binary matches the release trust list. */
+.plugin-official-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.7em;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}

@@ -16,8 +16,12 @@ namespace Nemera.Infrastructure.Common.Models.DTO.Plugins;
 /// when a lazily resolved dependency is first used.
 /// </param>
 /// <param name="Errors">The errors that occurred while loading the plugins.</param>
+/// <param name="LoadedPlugins">The trust metadata of the successfully loaded plugins.</param>
+/// <param name="Warnings">The warnings that occurred while loading the plugins, such as a trust status that could not be verified or a dependency manifest that could not be read.</param>
 internal sealed record PluginLoadResultDto(
     IReadOnlyList<IPlugin> Plugins,
     IReadOnlyList<PluginLoadContext> LoadContexts,
-    IReadOnlyList<PluginLoadErrorDto> Errors
+    IReadOnlyList<PluginLoadErrorDto> Errors,
+    IReadOnlyList<LoadedPluginMetadataDto> LoadedPlugins,
+    IReadOnlyList<string> Warnings
 );

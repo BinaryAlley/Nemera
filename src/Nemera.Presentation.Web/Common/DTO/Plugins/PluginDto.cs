@@ -52,4 +52,9 @@ public class PluginDto
     /// Gets or sets the settings of the plugin.
     /// </summary>
     public Dictionary<string, string>? Settings { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the plugin matches a trusted bundled plugin binary.
+    /// </summary>
+    public bool IsOfficial { get; set; }
 }
