@@ -1,0 +1,8 @@
+<Project>
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+    <!-- Test binaries stay under the repository bin directory when a test project is built outside the solution. Each project keeps its own folder so manifests and dependencies do not collide. -->
+    <PropertyGroup>
+        <BaseOutputPath>$(RepoRoot)bin/tests/$(MSBuildProjectName)/</BaseOutputPath>
+    </PropertyGroup>
+</Project>

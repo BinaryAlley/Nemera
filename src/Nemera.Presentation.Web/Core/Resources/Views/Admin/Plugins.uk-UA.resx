@@ -165,4 +165,7 @@
   <data name="UploadFailed" xml:space="preserve">
     <value>Не вдалося завантажити</value>
   </data>
+  <data name="Official" xml:space="preserve">
+    <value>Офіційний</value>
+  </data>
 </root>

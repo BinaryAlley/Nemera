@@ -1,13 +1,14 @@
 #region ========================================================================= USING =====================================================================================
-using Nemera.Domain.Common.Primitives;
 using Nemera.Application.Common.CQRS;
 using Nemera.Application.Common.DataAccess.Entities.Plugins;
 using Nemera.Application.Common.DataAccess.Repositories.Plugins;
 using Nemera.Application.Common.DataAccess.UoW;
 using Nemera.Application.Common.DTO.Filtering;
 using Nemera.Application.Common.DTO.Pagination;
+using Nemera.Application.Common.Infrastructure.Plugins;
 using Nemera.Application.Common.Mapping.Plugins;
 using Nemera.Contracts.Responses.Plugins;
+using Nemera.Domain.Common.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -22,14 +23,17 @@ namespace Nemera.Application.Core.Plugins.Queries.GetPlugins;
 public class GetPluginsQueryHandler : IQueryHandler<GetPluginsQuery, Result<IReadOnlyList<PluginResponse>>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPluginManager _pluginManager;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPluginsQueryHandler"/> class.
     /// </summary>
     /// <param name="unitOfWork">Injected unit of work for interacting with the data access layer repositories.</param>
-    public GetPluginsQueryHandler(IUnitOfWork unitOfWork)
+    /// <param name="pluginManager">Injected manager of the plugins loaded by the host application.</param>
+    public GetPluginsQueryHandler(IUnitOfWork unitOfWork, IPluginManager pluginManager)
     {
         _unitOfWork = unitOfWork;
+        _pluginManager = pluginManager;
     }
 
     /// <summary>
@@ -43,6 +47,7 @@ public class GetPluginsQueryHandler : IQueryHandler<GetPluginsQuery, Result<IRea
     public async Task<Result<IReadOnlyList<PluginResponse>>> HandleAsync(GetPluginsQuery query, CancellationToken cancellationToken)
     {
         Result<PaginatedResultDto<PluginEntity>> getPluginsResult = await _unitOfWork.PluginRepository.GetAllAsync<BaseFilterDto>(cancellationToken: cancellationToken).ConfigureAwait(false);
-        return getPluginsResult.Match(plugins => Result.From<IReadOnlyList<PluginResponse>>([.. plugins.Data.Select(plugin => plugin.ToResponse())]), errors => errors);
+        // Official status comes from the loaded plugin binaries, not from the persisted entity, so it is resolved for each response.
+        return getPluginsResult.Match(plugins => Result.From<IReadOnlyList<PluginResponse>>([.. plugins.Data.Select(plugin => plugin.ToResponse(_pluginManager.IsOfficial(plugin.Id)))]), errors => errors);
     }
 }

@@ -50,7 +50,14 @@
                     @foreach (PluginDto plugin in Model)
                     {
                         <tr data-plugin-id="@plugin.Id">
-                            <td>@plugin.Name</td>
+                            <td>
+                                @plugin.Name
+                                @* Only a loaded plugin can carry the Official badge; a failed plugin has no trusted binary to describe. *@
+                                @if (plugin.LoadStatus == PluginLoadStatus.Loaded && plugin.IsOfficial)
+                                {
+                                    <span class="plugin-official-badge">@_localizer["Official"]</span>
+                                }
+                            </td>
                             <td>@plugin.Author</td>
                             <td>@plugin.Version</td>
                             <td>@plugin.Description</td>

@@ -19,7 +19,7 @@ public class PluginLoadContextTests
     {
         // Arrange
         using TemporaryPluginDirectory temporaryPluginDirectory = new();
-        PluginLoadContext sut = new(temporaryPluginDirectory.Path, "test-context");
+        PluginLoadContext sut = new(Path.Combine(temporaryPluginDirectory.Path, "Plugin.dll"), "test-context");
 
         // Act
         Assembly result = sut.LoadFromAssemblyName(typeof(object).Assembly.GetName());
@@ -35,7 +35,7 @@ public class PluginLoadContextTests
         // Arrange
         using TemporaryPluginDirectory temporaryPluginDirectory = new();
         string destinationPath = temporaryPluginDirectory.CopyDll(Path.Combine(AppContext.BaseDirectory, "Nemera.TestPlugin.dll"), "PluginLocalDependency.dll");
-        PluginLoadContext sut = new(temporaryPluginDirectory.Path, "test-context");
+        PluginLoadContext sut = new(destinationPath, "test-context");
         MethodInfo loadMethod = typeof(PluginLoadContext).GetMethod("Load", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
         // Act
@@ -52,7 +52,7 @@ public class PluginLoadContextTests
     {
         // Arrange
         using TemporaryPluginDirectory temporaryPluginDirectory = new();
-        PluginLoadContext sut = new(temporaryPluginDirectory.Path, "test-context");
+        PluginLoadContext sut = new(Path.Combine(temporaryPluginDirectory.Path, "Missing.dll"), "test-context");
 
         // Act
         Action act = () => sut.LoadFromAssemblyName(new AssemblyName($"Definitely.Not.Resolvable.{Guid.NewGuid()}"));

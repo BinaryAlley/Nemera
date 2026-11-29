@@ -1,0 +1,4 @@
+# Bundled plugin revocation list.
+# Each line revokes one plugin binary: <assembly file name>|<SHA-256>.
+# The reader removes these hashes from the historical and current trust lists, so a revoked binary is no longer marked Official.
+# Remove an entry to restore trust in that hash. The historical trust list remains append-only.

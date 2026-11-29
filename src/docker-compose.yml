@@ -3,8 +3,8 @@ services:
     container_name: nemera-api
     image: ${DOCKER_REGISTRY-}nemera-api
     build:
-      context: .
-      dockerfile: Nemera.Presentation.Api/Dockerfile
+      context: ..
+      dockerfile: src/Nemera.Presentation.Api/Dockerfile
     environment:
       - LOG_PATH=/logs
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
@@ -26,8 +26,8 @@ services:
     container_name: nemera-web
     image: ${DOCKER_REGISTRY-}nemera-web
     build:
-      context: .
-      dockerfile: Nemera.Presentation.Web/Dockerfile
+      context: ..
+      dockerfile: src/Nemera.Presentation.Web/Dockerfile
     environment:
       - LOG_PATH=/logs
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317

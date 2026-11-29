@@ -36,6 +36,7 @@ For those with technical curiosities, here are some goodies to browse through:
 7. [4.3 Code scheduled jobs diagram](./docs/technical/architecture/4.3%20code-scheduler-diagram.svg)
 - To regenerate the diagrams after editing a `.puml` file, follow the [diagram rendering instructions](./docs/technical/architecture/README.md).
 - Also for Software Architects, you might want to take a look at the Architecture Decision Log, where you may find important stories from the past of Nemera's development, like [this one](./docs/technical/architecture/architecture-knowledge-management/architecture-decision-log/architecture-decision-record-0001.md), and others like it.
+- The release process, required GitHub environment, secrets and credential rotation are documented in [Releasing](./docs/technical/RELEASING.md).
 
 ## Telemetry and Observability
 

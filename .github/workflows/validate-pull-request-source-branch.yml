@@ -10,11 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check source branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
         run: |
-          branch_name=${{ github.head_ref }}
-          if ! [[ $branch_name =~ ^(feature|bugfix|hotfix|documentation|refactor|other)/ ]]; then
+          branch_name="$BRANCH_NAME"
+          if [[ "$branch_name" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Branch name '$branch_name' follows the release naming convention."
+            exit 0
+          fi
+          if ! [[ "$branch_name" =~ ^(feature|bugfix|hotfix|documentation|refactor|other)/ ]]; then
             echo "Error: Branch name '$branch_name' does not follow the naming convention."
-            echo "It should start with one of: feature/, bugfix/, hotfix/, documentation/, refactor/, or other/"
+            echo "It should start with one of: feature/, bugfix/, hotfix/, documentation/, refactor/, other/, or be a release/x.y.z branch."
             exit 1
           fi
           echo "Branch name '$branch_name' follows the correct naming convention."

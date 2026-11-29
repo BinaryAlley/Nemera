@@ -26,8 +26,9 @@ public class PluginDtoFixture
     /// <param name="author">Optional author of the plugin.</param>
     /// <param name="version">Optional version of the plugin.</param>
     /// <param name="loadStatus">Optional load status of the plugin.</param>
+    /// <param name="isOfficial">Optional. Whether the plugin matches a trusted bundled plugin binary.</param>
     /// <returns>A configured <see cref="PluginDto"/> instance.</returns>
-    public PluginDto Create(Guid? id = null, string? name = null, string? author = null, string? version = null, PluginLoadStatus? loadStatus = null)
+    public PluginDto Create(Guid? id = null, string? name = null, string? author = null, string? version = null, PluginLoadStatus? loadStatus = null, bool isOfficial = false)
     {
         return new PluginDto
         {
@@ -38,7 +39,8 @@ public class PluginDtoFixture
             Description = _faker.Lorem.Sentence(),
             LoadStatus = loadStatus ?? PluginLoadStatus.Loaded,
             LoadError = null,
-            Settings = null
+            Settings = null,
+            IsOfficial = isOfficial
         };
     }
 

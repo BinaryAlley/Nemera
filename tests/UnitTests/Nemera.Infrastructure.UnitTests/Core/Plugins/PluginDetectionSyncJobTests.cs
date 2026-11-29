@@ -1,11 +1,13 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.Management;
 using Nemera.Application.Common.DataAccess.Entities.Plugins;
 using Nemera.Application.Common.DataAccess.Repositories.MediaLibrary;
 using Nemera.Application.Common.DataAccess.Repositories.Plugins;
 using Nemera.Application.Common.DataAccess.UoW;
 using Nemera.Application.Common.DTO.Filtering;
-using Nemera.Application.Common.DTO.Pagination;
 using Nemera.Application.Common.Infrastructure.Plugins;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.MediaLibrary.Management;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.Plugins;
@@ -17,13 +19,9 @@ using Nemera.Infrastructure.Common.Models.DTO.Plugins;
 using Nemera.Infrastructure.Core.Plugins;
 using Nemera.Infrastructure.Fixtures.Common.Models.DTO.Plugins;
 using Nemera.Plugins.Contracts.Core.Plugins;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
@@ -145,6 +143,26 @@ public class PluginDetectionSyncJobTests
             LogLevel.Error,
             Arg.Any<EventId>(),
             Arg.Is<object>(state => state.ToString()!.Contains("Failed to persist the detection of plugin")),
+            Arg.Any<Exception?>(),
+            Arg.Any<Func<object, Exception?, string>>());
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenWarningsExist_ShouldLogThemAsWarnings()
+    {
+        // Arrange
+        _mockLogger.IsEnabled(Arg.Any<LogLevel>()).Returns(true);
+        _mockPluginManager.GetPlugins().Returns([]);
+        PluginDetectionSyncJob sut = CreateSut(warnings: ["The SHA-256 checksum of plugin assembly 'LockedPlugin.dll' could not be computed."]);
+
+        // Act
+        await StartAndWaitForExecutionAsync(sut);
+
+        // Assert
+        _mockLogger.Received(1).Log(
+            LogLevel.Warning,
+            Arg.Any<EventId>(),
+            Arg.Is<object>(state => state.ToString()!.Contains("Plugin warning")),
             Arg.Any<Exception?>(),
             Arg.Any<Func<object, Exception?, string>>());
     }
@@ -287,10 +305,11 @@ public class PluginDetectionSyncJobTests
     /// Creates the system under test wired to the mocked dependencies.
     /// </summary>
     /// <param name="loadErrors">The plugin load errors to feed to the job, when any.</param>
+    /// <param name="warnings">The plugin load warnings to feed to the job, when any.</param>
     /// <returns>The created job instance.</returns>
-    private PluginDetectionSyncJob CreateSut(IReadOnlyList<PluginLoadErrorDto>? loadErrors = null)
+    private PluginDetectionSyncJob CreateSut(IReadOnlyList<PluginLoadErrorDto>? loadErrors = null, IReadOnlyList<string>? warnings = null)
     {
-        return new PluginDetectionSyncJob(_mockServiceScopeFactory, _mockPluginManager, loadErrors ?? [], _mockLogger);
+        return new PluginDetectionSyncJob(_mockServiceScopeFactory, _mockPluginManager, loadErrors ?? [], warnings ?? [], _mockLogger);
     }
 
     /// <summary>

@@ -3,7 +3,7 @@ using Nemera.Application.Common.DataAccess.Entities.Plugins;
 using Nemera.Application.Common.DataAccess.Repositories.Plugins;
 using Nemera.Application.Common.DataAccess.UoW;
 using Nemera.Application.Common.DTO.Filtering;
-using Nemera.Application.Common.DTO.Pagination;
+using Nemera.Application.Common.Infrastructure.Plugins;
 using Nemera.Application.Core.Plugins.Queries.GetPlugins;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.Plugins;
 using Nemera.Application.Fixtures.Common.DTO.Pagination;
@@ -27,6 +27,7 @@ public class GetPluginsQueryHandlerTests
 {
     private readonly IUnitOfWork _mockUnitOfWork;
     private readonly IPluginRepository _mockPluginRepository;
+    private readonly IPluginManager _mockPluginManager;
     private readonly GetPluginsQueryHandler _sut;
     private readonly GetPluginsQueryFixture _getPluginsQueryFixture = new();
     private readonly PluginEntityFixture _pluginEntityFixture = new();
@@ -41,7 +42,8 @@ public class GetPluginsQueryHandlerTests
         _mockUnitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(Result.Success);
         _mockPluginRepository = Substitute.For<IPluginRepository>();
         _mockUnitOfWork.PluginRepository.Returns(_mockPluginRepository);
-        _sut = new GetPluginsQueryHandler(_mockUnitOfWork);
+        _mockPluginManager = Substitute.For<IPluginManager>();
+        _sut = new GetPluginsQueryHandler(_mockUnitOfWork, _mockPluginManager);
     }
 
     [Fact]
@@ -60,6 +62,42 @@ public class GetPluginsQueryHandlerTests
         Assert.Equal(2, result.Value.Count);
         Assert.Equal(plugins[0].Name, result.Value[0].Name);
         Assert.Equal(plugins[0].Id, result.Value[0].Id);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenPluginIsOfficial_ShouldReturnItAsOfficial()
+    {
+        // Arrange
+        PluginEntity plugin = _pluginEntityFixture.Create();
+        _mockPluginRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>())
+            .Returns(Result.From(_paginatedResultDtoFixture.Create(data: [plugin], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockPluginManager.IsOfficial(plugin.Id).Returns(true);
+
+        // Act
+        Result<IReadOnlyList<PluginResponse>> result = await _sut.HandleAsync(_getPluginsQueryFixture.Create(), CancellationToken.None);
+
+        // Assert
+        Assert.False(result.IsFailure);
+        PluginResponse response = Assert.Single(result.Value);
+        Assert.True(response.IsOfficial);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenPluginIsNotOfficial_ShouldReturnItAsNotOfficial()
+    {
+        // Arrange
+        PluginEntity plugin = _pluginEntityFixture.Create();
+        _mockPluginRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>())
+            .Returns(Result.From(_paginatedResultDtoFixture.Create(data: [plugin], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockPluginManager.IsOfficial(plugin.Id).Returns(false);
+
+        // Act
+        Result<IReadOnlyList<PluginResponse>> result = await _sut.HandleAsync(_getPluginsQueryFixture.Create(), CancellationToken.None);
+
+        // Assert
+        Assert.False(result.IsFailure);
+        PluginResponse response = Assert.Single(result.Value);
+        Assert.False(response.IsOfficial);
     }
 
     [Fact]

@@ -1,4 +1,7 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Nemera.Application.Common.Infrastructure.Models.DTO.Configuration;
 using Nemera.Application.Core.MediaLibrary.WrittenContentLibrary.BookLibrary.Artwork;
 using Nemera.Application.Fixtures.Common.Infrastructure.Models.DTO.Configuration;
@@ -13,9 +16,6 @@ using Nemera.Domain.Core.BoundedContexts.FileSystemManagementBoundedContext.File
 using Nemera.Domain.Fixtures.Core.BoundedContexts.FileSystemManagementBoundedContext.FileSystemManagementAggregate.ValueObjects;
 using Nemera.Domain.SharedKernel.Common.Enums.PhotoLibrary;
 using Nemera.Infrastructure.Common.DependencyInjection;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using NSubstitute;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
@@ -57,7 +57,7 @@ public class BookArtworkServiceSecurityTests
         mockConfiguration.GetSection(Arg.Any<string>()).Returns(Substitute.For<IConfigurationSection>());
 
         ServiceCollection services = new();
-        services.AddInfrastructureLayerServices(mockConfiguration);
+        services.AddInfrastructureLayerServices(mockConfiguration, new Dictionary<string, IReadOnlySet<string>>());
         services.AddScoped(_ => mockEnvironmentContext);
         // The real path service is used, so that the sanitization of hostile segment names is exercised.
         services.AddScoped(_ => CreateRealPathService());

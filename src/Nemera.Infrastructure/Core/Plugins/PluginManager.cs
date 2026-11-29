@@ -14,6 +14,7 @@ namespace Nemera.Infrastructure.Core.Plugins;
 internal sealed class PluginManager : IPluginManager
 {
     private readonly IReadOnlyDictionary<Guid, IPlugin> _pluginsById;
+    private readonly IReadOnlySet<Guid> _officialPluginIds;
     // The load contexts of the loaded plugins are held for the lifetime of the host, because a collectible load context is only kept alive by a direct reference to the
     // context object itself, and the garbage collector would otherwise unload the plugin assemblies mid-request, when a lazily resolved dependency is first used.
     private readonly IReadOnlyList<PluginLoadContext> _loadContexts;
@@ -23,9 +24,11 @@ internal sealed class PluginManager : IPluginManager
     /// </summary>
     /// <param name="plugins">The plugins that were loaded successfully.</param>
     /// <param name="loadContexts">The load contexts of the loaded plugins, kept referenced for the lifetime of the host.</param>
-    public PluginManager(IEnumerable<IPlugin> plugins, IReadOnlyList<PluginLoadContext> loadContexts)
+    /// <param name="officialPluginIds">The Ids of the loaded plugins whose assemblies match a trusted bundled plugin binary.</param>
+    public PluginManager(IEnumerable<IPlugin> plugins, IReadOnlyList<PluginLoadContext> loadContexts, IReadOnlySet<Guid> officialPluginIds)
     {
         _pluginsById = plugins.ToDictionary(plugin => plugin.Id);
+        _officialPluginIds = officialPluginIds;
         _loadContexts = loadContexts;
     }
 
@@ -46,5 +49,15 @@ internal sealed class PluginManager : IPluginManager
     public IPlugin? GetPlugin(Guid pluginId)
     {
         return _pluginsById.GetValueOrDefault(pluginId);
+    }
+
+    /// <summary>
+    /// Determines whether the loaded plugin identified by <paramref name="pluginId"/> matches a trusted bundled plugin binary.
+    /// </summary>
+    /// <param name="pluginId">The unique identifier of the plugin.</param>
+    /// <returns><see langword="true"/> when the plugin is official, <see langword="false"/> otherwise.</returns>
+    public bool IsOfficial(Guid pluginId)
+    {
+        return _officialPluginIds.Contains(pluginId);
     }
 }

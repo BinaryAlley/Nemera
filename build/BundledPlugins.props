@@ -1,0 +1,19 @@
+<Project>
+    <!-- The append-only list of bundled plugin binaries that are trusted as Official. -->
+    <PropertyGroup>
+        <BundledPluginsManifest>$(MSBuildThisFileDirectory)BundledPlugins.manifest</BundledPluginsManifest>
+        <BundledPluginsDenyManifest>$(MSBuildThisFileDirectory)BundledPlugins.deny.manifest</BundledPluginsDenyManifest>
+    </PropertyGroup>
+
+    <!-- The plugin projects that ship with the application. -->
+    <ItemGroup>
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.Calibre/Nemera.Plugins.Calibre.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.CoverArtArchive/Nemera.Plugins.CoverArtArchive.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.Epub/Nemera.Plugins.Epub.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.ID3/Nemera.Plugins.ID3.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.LocalMusicArtwork/Nemera.Plugins.LocalMusicArtwork.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.MusicBrainz/Nemera.Plugins.MusicBrainz.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.OpenLibrary/Nemera.Plugins.OpenLibrary.csproj" />
+        <BundledPluginProject Include="$(MSBuildThisFileDirectory)../plugins/Nemera.Plugins.Pdf/Nemera.Plugins.Pdf.csproj" />
+    </ItemGroup>
+</Project>

@@ -31,7 +31,9 @@
   <Folder Name="/docs/manual/using-nemera/">
     <File Path="../docs/manual/using-nemera/index.md" />
   </Folder>
-  <Folder Name="/docs/technical/" />
+  <Folder Name="/docs/technical/">
+    <File Path="../docs/technical/RELEASING.md" />
+  </Folder>
   <Folder Name="/docs/technical/api/" />
   <Folder Name="/docs/technical/api/admin/" />
   <Folder Name="/docs/technical/api/admin/authorization/">
@@ -358,6 +360,16 @@
     <Project Path="../plugins/Nemera.Plugins.MusicBrainz/Nemera.Plugins.MusicBrainz.csproj" />
     <Project Path="../plugins/Nemera.Plugins.OpenLibrary/Nemera.Plugins.OpenLibrary.csproj" />
     <Project Path="../plugins/Nemera.Plugins.Pdf/Nemera.Plugins.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path="../Directory.Build.props" />
+    <File Path="../global.json" />
+    <File Path="../build/build.proj" />
+    <File Path="../build/BundledPlugins.props" />
+    <File Path="../build/BundledPlugins.manifest" />
+    <File Path="../build/BundledPlugins.deny.manifest" />
+    <File Path="../src/Nemera.Presentation.Api/Dockerfile.release" />
+    <File Path="../src/Nemera.Presentation.Web/Dockerfile.release" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="../.editorconfig" />

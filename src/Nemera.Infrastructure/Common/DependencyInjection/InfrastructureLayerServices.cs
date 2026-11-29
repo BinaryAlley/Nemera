@@ -1,4 +1,7 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Nemera.Application.Common.DomainEvents;
 using Nemera.Application.Common.Infrastructure.Authentication;
 using Nemera.Application.Common.Infrastructure.Authorization;
@@ -8,8 +11,8 @@ using Nemera.Application.Common.Infrastructure.Authorization.Policies.Over18;
 using Nemera.Application.Common.Infrastructure.Models.DTO.Configuration;
 using Nemera.Application.Common.Infrastructure.Plugins;
 using Nemera.Application.Common.Infrastructure.Reading;
-using Nemera.Application.Common.Infrastructure.Security;
 using Nemera.Application.Common.Infrastructure.Scheduling;
+using Nemera.Application.Common.Infrastructure.Security;
 using Nemera.Application.Common.Infrastructure.Themes;
 using Nemera.Application.Common.Infrastructure.Time;
 using Nemera.Application.Common.Infrastructure.Validation;
@@ -34,14 +37,14 @@ using Nemera.Infrastructure.Core.Authorization.Policies.Common.Factory;
 using Nemera.Infrastructure.Core.Authorization.Policies.ConsumptionActivity;
 using Nemera.Infrastructure.Core.Authorization.Policies.LibraryOwnership;
 using Nemera.Infrastructure.Core.Authorization.Policies.Over18;
+using Nemera.Infrastructure.Core.MediaLibrary.AudioLibrary.MusicLibrary.Artwork;
+using Nemera.Infrastructure.Core.MediaLibrary.AudioLibrary.MusicLibrary.Playback;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Cancellation;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Jobs.Audio.Music;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Jobs.Common;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Jobs.WrittenContent.Books;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Progress;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Queue;
-using Nemera.Infrastructure.Core.MediaLibrary.AudioLibrary.MusicLibrary.Artwork;
-using Nemera.Infrastructure.Core.MediaLibrary.AudioLibrary.MusicLibrary.Playback;
 using Nemera.Infrastructure.Core.MediaLibrary.WrittenContentLibrary.BookLibrary.Artwork;
 using Nemera.Infrastructure.Core.MediaLibrary.WrittenContentLibrary.BookLibrary.Reading;
 using Nemera.Infrastructure.Core.Plugins;
@@ -52,9 +55,6 @@ using Nemera.Infrastructure.Core.Security;
 using Nemera.Infrastructure.Core.Themes;
 using Nemera.Infrastructure.Core.Time;
 using Nemera.Plugins.Contracts.Core.Plugins;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -77,8 +77,9 @@ public static class InfrastructureLayerServices
     /// </summary>
     /// <param name="services">The service collection to add the services to.</param>
     /// <param name="configuration">The configuration used to read the application configuration.</param>
+    /// <param name="bundledPluginChecksums">The trusted checksums of the bundled plugin assemblies, keyed by assembly file name.</param>
     /// <returns>The updated <see cref="IServiceCollection"/>.</returns>
-    public static IServiceCollection AddInfrastructureLayerServices(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructureLayerServices(this IServiceCollection services, IConfiguration configuration, IReadOnlyDictionary<string, IReadOnlySet<string>> bundledPluginChecksums)
     {
         // Scan the current assembly for validators and add them to the DI container.
         IEnumerable<Type> concreteTypes = Assembly.GetExecutingAssembly()
@@ -89,7 +90,7 @@ public static class InfrastructureLayerServices
             foreach (Type contract in implementation.GetInterfaces())
                 if (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IValidator<>))
                     services.AddSingleton(contract, implementation);
-      
+
         services.AddSingleton<IFileHashService, FileHashService>();
         services.AddSingleton<IPasswordHashService, PasswordHashService>();
         services.AddSingleton<ICryptographyService, CryptographyService>();
@@ -190,10 +191,15 @@ public static class InfrastructureLayerServices
         services.AddSingleton<IBookReadingService, BookReadingService>();
 
         // Plugins: load the plugin assemblies from the plugins directory, register their services and provide the plugin manager.
+        // The trust list only labels plugins as Official. It never gates loading, so a plugin with an unknown or missing hash still works.
         string pluginsDirectorySetting = configuration.GetSection(PluginsSettingsDto.SECTION_NAME)["Directory"] ?? "plugins";
         string pluginsDirectory = Path.Combine(AppContext.BaseDirectory, pluginsDirectorySetting);
-        PluginLoadResultDto pluginLoadResult = PluginLoader.LoadPlugins(pluginsDirectory, services);
-        services.AddSingleton<IPluginManager>(new PluginManager(pluginLoadResult.Plugins, pluginLoadResult.LoadContexts));
+        PluginLoadResultDto pluginLoadResult = PluginLoader.LoadPlugins(pluginsDirectory, services, bundledPluginChecksums);
+        IReadOnlySet<Guid> officialPluginIds = pluginLoadResult.LoadedPlugins
+            .Where(plugin => plugin.IsOfficial)
+            .Select(plugin => plugin.PluginId)
+            .ToHashSet();
+        services.AddSingleton<IPluginManager>(new PluginManager(pluginLoadResult.Plugins, pluginLoadResult.LoadContexts, officialPluginIds));
         services.AddScoped<IPluginSettingsStore, PluginSettingsStore>();
         services.AddScoped<IPluginInstaller, PluginInstaller>();
         services.AddScoped<IMediaLibraryProviderConfigurationStore, MediaLibraryProviderConfigurationStore>();
@@ -201,6 +207,7 @@ public static class InfrastructureLayerServices
             serviceProvider.GetRequiredService<IServiceScopeFactory>(),
             serviceProvider.GetRequiredService<IPluginManager>(),
             pluginLoadResult.Errors,
+            pluginLoadResult.Warnings,
             serviceProvider.GetRequiredService<ILogger<PluginDetectionSyncJob>>()));
         services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<PluginDetectionSyncJob>());
 

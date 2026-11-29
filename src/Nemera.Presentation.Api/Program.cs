@@ -1,5 +1,16 @@
 #region ========================================================================= USING =====================================================================================
 using FastEndpoints;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
 using Nemera.Application.Common.DependencyInjection;
 using Nemera.DataAccess.Common.DependencyInjection;
 using Nemera.DataAccess.Core.UoW;
@@ -13,20 +24,11 @@ using Nemera.Infrastructure.Core.Scheduling.Notifications;
 using Nemera.Presentation.Api.Common.DependencyInjection;
 using Nemera.Presentation.Api.Common.Middlewares;
 using Nemera.Presentation.Api.Common.Utilities;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Logging;
+using Nemera.Presentation.Api.Core.Plugins;
 using Scalar.AspNetCore;
 using Serilog;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -55,7 +57,9 @@ public class Program
         builder.Services.AddPresentationApiLayerServices(builder.Configuration);
         builder.Services.AddPresentationApiTelemetryServices(builder.Configuration, builder.Environment);
         builder.Services.AddApplicationLayerServices();
-        builder.Services.AddInfrastructureLayerServices(builder.Configuration);
+        // The trust list only labels plugins as Official. It is read once at startup and never prevents a plugin from loading.
+        IReadOnlyDictionary<string, IReadOnlySet<string>> bundledPluginChecksums = BundledPluginManifestReader.ReadExpectedChecksums();
+        builder.Services.AddInfrastructureLayerServices(builder.Configuration, bundledPluginChecksums);
         builder.Services.AddDataAccessLayerServices();
         builder.Services.AddDomainLayerServices();
 
@@ -179,7 +183,7 @@ public class Program
         // Ensure the default file system structure is present.
         using (IServiceScope scope = app.Services.CreateScope())
         {
-            IServiceProvider services = scope.ServiceProvider;            
+            IServiceProvider services = scope.ServiceProvider;
             IFileSystemStructureSeedService context = services.GetRequiredService<IFileSystemStructureSeedService>();
             Result<Created> setDefaultDirectoriesResult = context.SetDefaultDirectories(mediaRootPath);
             if (setDefaultDirectoriesResult.IsFailure)

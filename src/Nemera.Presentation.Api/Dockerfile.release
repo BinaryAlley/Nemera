@@ -1,0 +1,21 @@
+# This image ships the published release artifacts, so the recorded plugin hashes and the image contents are the same files.
+# Build it with the published API directory as the context:
+# docker build -t nemera-api -f src/Nemera.Presentation.Api/Dockerfile.release bin/api/publish
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+
+# Curl is used by the container healthcheck to probe the /health endpoints.
+# FFmpeg is used by the API server to remux or transcode audio the browser cannot play directly.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app /logs && chown -R app:app /app /logs
+
+USER app
+WORKDIR /app
+
+# The app user must own the published files, because the plugin installer writes into /app/plugins.
+COPY --chown=app:app . .
+
+ENV ASPNETCORE_HTTP_PORTS=5214
+EXPOSE 5214
+ENTRYPOINT ["dotnet", "Nemera.Presentation.Api.dll"]

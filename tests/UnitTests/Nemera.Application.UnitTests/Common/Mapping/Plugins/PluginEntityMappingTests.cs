@@ -26,7 +26,7 @@ public class PluginEntityMappingTests
         IReadOnlyDictionary<string, string>? expectedSettings = JsonSerializer.Deserialize<Dictionary<string, string>>(entity.SettingsJson!);
 
         // Act
-        PluginResponse result = entity.ToResponse();
+        PluginResponse result = entity.ToResponse(isOfficial: true);
 
         // Assert
         Assert.NotNull(result);
@@ -38,6 +38,20 @@ public class PluginEntityMappingTests
         Assert.Equal(entity.LoadStatus, result.LoadStatus);
         Assert.Equal(entity.LoadError, result.LoadError);
         Assert.Equal(expectedSettings, result.Settings);
+        Assert.True(result.IsOfficial);
+    }
+
+    [Fact]
+    public void ToResponse_WhenPluginIsNotOfficial_ShouldSetIsOfficialFalse()
+    {
+        // Arrange
+        PluginEntity entity = _pluginEntityFixture.Create();
+
+        // Act
+        PluginResponse result = entity.ToResponse(isOfficial: false);
+
+        // Assert
+        Assert.False(result.IsOfficial);
     }
 
     [Fact]

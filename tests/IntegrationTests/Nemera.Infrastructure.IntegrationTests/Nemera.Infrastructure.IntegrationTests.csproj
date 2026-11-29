@@ -44,6 +44,7 @@
         <ProjectReference Include="..\..\Common\Nemera.Application.Fixtures\Nemera.Application.Fixtures.csproj" />
         <ProjectReference Include="..\..\Common\Nemera.Contracts.Fixtures\Nemera.Contracts.Fixtures.csproj" />
         <ProjectReference Include="..\..\Common\Nemera.Infrastructure.Fixtures\Nemera.Infrastructure.Fixtures.csproj" />
+        <ProjectReference Include="..\..\Common\Nemera.Plugins.Pdf.Fixtures\Nemera.Plugins.Pdf.Fixtures.csproj" />
         <ProjectReference Include="..\..\Common\Nemera.TestPlugin\Nemera.TestPlugin.csproj" />
     </ItemGroup>
 

@@ -29,6 +29,7 @@ public class PluginResponseFixture
     /// <param name="loadStatus">Optional. The load status of the plugin.</param>
     /// <param name="loadError">Optional. The error message when the plugin failed to load.</param>
     /// <param name="settings">Optional. The settings of the plugin.</param>
+    /// <param name="isOfficial">Optional. Whether the plugin matches a trusted bundled plugin binary.</param>
     /// <returns>The created <see cref="PluginResponse"/>.</returns>
     public PluginResponse Create(
         Guid? id = null,
@@ -38,7 +39,8 @@ public class PluginResponseFixture
         string? description = null,
         PluginLoadStatus? loadStatus = null,
         string? loadError = null,
-        IReadOnlyDictionary<string, string>? settings = null)
+        IReadOnlyDictionary<string, string>? settings = null,
+        bool isOfficial = false)
     {
         return new PluginResponse(
             id ?? Guid.NewGuid(),
@@ -51,7 +53,8 @@ public class PluginResponseFixture
             settings ?? new Dictionary<string, string>
             {
                 [_faker.Lorem.Word()] = _faker.Lorem.Word()
-            }
+            },
+            isOfficial
         );
     }
 

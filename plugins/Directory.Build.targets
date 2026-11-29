@@ -1,0 +1,18 @@
+<Project>
+    <!-- The release orchestrator passes the plugin deployment destination. The default is used by solution builds and plugin tests. -->
+    <Target Name="SetPluginsDestination" BeforeTargets="CopyToPluginsFolder">
+        <PropertyGroup>
+            <_PluginsDestination Condition="'$(NemeraPluginsOutputDirectory)' != ''">$(NemeraPluginsOutputDirectory)</_PluginsDestination>
+            <_PluginsDestination Condition="'$(NemeraPluginsOutputDirectory)' == ''">$(RepoRoot)bin/api/$(Configuration)/$(TargetFramework)/plugins/</_PluginsDestination>
+        </PropertyGroup>
+    </Target>
+
+    <!-- Deploys the dependency manifest next to the plugin, so the host native resolver can use it. The PDF plugin prunes the native runtime folders to the supported list after the copy. -->
+    <Target Name="PreparePluginsCopy" BeforeTargets="CopyToPluginsFolder" DependsOnTargets="SetPluginsDestination">
+        <ItemGroup>
+            <_PluginsReferenceCopyLocalPath Include="@(ReferenceCopyLocalPaths)" />
+        </ItemGroup>
+        <MakeDir Directories="$(_PluginsDestination)" />
+        <Copy SourceFiles="$(TargetDir)$(TargetName).deps.json" DestinationFolder="$(_PluginsDestination)" Condition="Exists('$(TargetDir)$(TargetName).deps.json')" />
+    </Target>
+</Project>
