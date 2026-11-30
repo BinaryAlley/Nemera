@@ -11,10 +11,11 @@
         <Compile Include="..\..\src\AssemblyInfo_Shared.cs" Link="Properties\AssemblyInfo_Shared.cs" />
     </ItemGroup>
 
-    <!-- The supported runtimes come from the shared bundled plugin property. Each runtime also uses an OS family fallback folder, where the native dependency packages keep the libraries shared by every architecture of that operating system. -->
+    <!-- The supported runtimes come from the shared bundled plugin runtime list. Each runtime also uses an OS family fallback folder, where the native dependency packages keep the libraries shared by every architecture of that operating system. -->
     <Target Name="DefinePdfRuntimeLibraries">
+        <Error Condition="'@(BundledPluginRuntime)' == ''" Text="The bundled plugin runtime list is empty. Restore the BundledPluginRuntime items in build/RuntimeIdentifiers.props." />
         <ItemGroup>
-            <_SupportedPdfRuntime Include="$(BundledPluginRuntimeIdentifiers)" />
+            <_SupportedPdfRuntime Include="@(BundledPluginRuntime)" />
             <_WindowsPdfRuntime Include="@(_SupportedPdfRuntime)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('win-'))">
                 <PdfFamily>win</PdfFamily>
             </_WindowsPdfRuntime>

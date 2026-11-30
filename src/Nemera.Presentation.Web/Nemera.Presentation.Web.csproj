@@ -11,6 +11,8 @@
         <ContainerRepository>nemera-web</ContainerRepository>
         <DockerfileTag>nemera-web</DockerfileTag>
         <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
+        <!-- The release restore sets this environment variable to restore every supported runtime in one pass. -->
+        <RuntimeIdentifiers Condition="'$(NEMERA_RELEASE_RUNTIME_IDENTIFIERS)' != ''">$(NEMERA_RELEASE_RUNTIME_IDENTIFIERS)</RuntimeIdentifiers>
     </PropertyGroup>
 
     <ItemGroup>

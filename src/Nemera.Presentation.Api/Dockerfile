@@ -62,9 +62,8 @@ WORKDIR /app
 
 # The app user must own the published files, because the plugin installer writes into /app/plugins.
 COPY --from=publish --chown=app:app /app/publish .
-# The HTTP port is controlled per run mode: launchSettings.json for local development, ASPNETCORE_HTTP_PORTS here for
-# Docker, and for a published DLL run directly on a host, ASPNETCORE_URLS (or ASPNETCORE_HTTP_PORTS) must be set.
-ENV ASPNETCORE_HTTP_PORTS=5214
+# The container branch in Program.cs binds the API to this port. Direct published runs default to the documented address
+# and can override it with ASPNETCORE_URLS, ASPNETCORE_HTTP_PORTS or ASPNETCORE_HTTPS_PORTS.
 EXPOSE 5214
 ENTRYPOINT ["dotnet", "Nemera.Presentation.Api.dll"]
 

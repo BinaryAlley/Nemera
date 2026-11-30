@@ -74,7 +74,16 @@ public class Program
             });
         }
         else
+        {
             logPath = Path.Combine(AppContext.BaseDirectory, "logs"); // Use local binary path.
+            // A published build used to fall back to the framework's port 5000. Keep the documented default only when the host
+            // did not provide an address or a port through configuration, including ASPNETCORE_URLS, ASPNETCORE_HTTP_PORTS
+            // and ASPNETCORE_HTTPS_PORTS.
+            if (string.IsNullOrWhiteSpace(builder.Configuration["Urls"])
+                && string.IsNullOrWhiteSpace(builder.Configuration["HTTP_PORTS"])
+                && string.IsNullOrWhiteSpace(builder.Configuration["HTTPS_PORTS"]))
+                builder.WebHost.UseUrls("http://localhost:5214");
+        }
         Directory.CreateDirectory(logPath);
         if (!logPath.EndsWith(Path.DirectorySeparatorChar.ToString()))
             logPath = logPath += Path.DirectorySeparatorChar;
