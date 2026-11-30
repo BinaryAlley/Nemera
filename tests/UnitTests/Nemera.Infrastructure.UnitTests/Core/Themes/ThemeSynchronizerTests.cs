@@ -1,9 +1,9 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.Logging;
 using Nemera.Application.Common.DataAccess.Entities.Themes;
 using Nemera.Application.Common.DataAccess.Repositories.Themes;
 using Nemera.Application.Common.DataAccess.UoW;
 using Nemera.Application.Common.DTO.Filtering;
-using Nemera.Application.Common.DTO.Pagination;
 using Nemera.Application.Common.Infrastructure.Models.DTO.Themes;
 using Nemera.Application.Common.Infrastructure.Themes;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.Themes;
@@ -12,14 +12,10 @@ using Nemera.Application.Fixtures.Common.Infrastructure.Models.DTO.Themes;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.SharedKernel.Common.Enums.Themes;
 using Nemera.Infrastructure.Core.Themes;
-using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 #endregion
@@ -56,7 +52,7 @@ public class ThemeSynchronizerTests : IDisposable
         _mockThemeService.GetBundledThemeArchivePaths().Returns([]);
         _mockThemeService.HasThemePack(Arg.Any<string>()).Returns(true);
         _mockThemeService.DefaultThemeId.Returns("nemera-default");
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [], currentPage: 1, perPage: 0, count: 0, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [], currentPage: 1, perPage: 0, count: 0, numberOfPages: 1)));
         _mockThemeRepository.InsertAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>()).Returns(Result.Created);
         _mockThemeRepository.UpdateAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>()).Returns(Result.Updated);
         _mockThemeRepository.DeleteByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(Result.Deleted);
@@ -68,7 +64,7 @@ public class ThemeSynchronizerTests : IDisposable
     public async Task SynchronizeAsync_WhenTheInstalledThemesCannotBeRead_ShouldLogAndReturn()
     {
         // Arrange
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>())
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Themes.NotFound", "Failed to read the installed themes"));
         _mockThemeService.GetBundledThemeArchivePaths().Returns(["bundled.zip"]);
 
@@ -85,7 +81,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         _mockLogger.IsEnabled(Arg.Any<LogLevel>()).Returns(false);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>())
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Themes.NotFound", "Failed to read the installed themes"));
         _mockThemeService.GetBundledThemeArchivePaths().Returns(["bundled.zip"]);
 
@@ -124,7 +120,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create(version: "1.2.3");
         ThemeEntity installedTheme = _themeEntityFixture.Create(themeId: manifest.Id, version: "1.2.3", installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.GetBundledThemeArchivePaths().Returns(["bundled.zip"]);
         _mockThemeService.ReadManifestFromArchiveAsync("bundled.zip", Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
 
@@ -143,7 +139,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create(version: "2.0.0");
         ThemeEntity installedTheme = _themeEntityFixture.Create(themeId: manifest.Id, version: "1.0.0", installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         _mockThemeService.ReadManifestFromArchiveAsync(archivePath, Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
@@ -164,7 +160,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create();
         ThemeEntity deletedTheme = _themeEntityFixture.Create(themeId: manifest.Id, installSource: ThemeInstallSource.Bundled, isDeleted: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [deletedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [deletedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.GetBundledThemeArchivePaths().Returns(["bundled.zip"]);
         _mockThemeService.ReadManifestFromArchiveAsync("bundled.zip", Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
 
@@ -182,7 +178,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create();
         ThemeEntity damagedTheme = _themeEntityFixture.Create(themeId: manifest.Id, installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [damagedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [damagedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         // The first pack check happens before the repair and reports the files as missing; the later checks report the files as present.
@@ -204,7 +200,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create();
         ThemeEntity damagedTheme = _themeEntityFixture.Create(themeId: manifest.Id, installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [damagedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [damagedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         _mockThemeService.HasThemePack(damagedTheme.ThemeId).Returns(false, true);
@@ -309,7 +305,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity healthyTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [healthyTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [healthyTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
 
         // Act
         await ThemeSynchronizer.SynchronizeAsync(_mockThemeService, _mockUnitOfWork, _mockLogger, CancellationToken.None);
@@ -324,7 +320,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity brokenTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenTheme.ThemeId).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(brokenTheme.ThemeId, Arg.Any<CancellationToken>()).Returns(Result.Success);
 
@@ -342,7 +338,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity lastBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [lastBundledTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [lastBundledTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.HasThemePack(lastBundledTheme.ThemeId).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(lastBundledTheme.ThemeId, Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Theme.Restore", "Failed to restore the theme"));
@@ -361,7 +357,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeEntity brokenBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false);
         ThemeEntity healthyBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenBundledTheme.ThemeId).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(brokenBundledTheme.ThemeId, Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Theme.Restore", "Failed to restore the theme"));
@@ -381,7 +377,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeEntity brokenBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false);
         ThemeEntity healthyBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenBundledTheme.ThemeId).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(brokenBundledTheme.ThemeId, Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Theme.Restore", "Failed to restore the theme"));
@@ -401,7 +397,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity brokenUserTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Uploaded, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenUserTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenUserTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenUserTheme.ThemeId).Returns(false);
 
         // Act
@@ -416,7 +412,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity brokenUserTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Uploaded, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenUserTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenUserTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenUserTheme.ThemeId).Returns(false);
         _mockThemeRepository.DeleteByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(Error.Failure("Themes.DeleteFailed", "Failed to delete the theme"));
@@ -435,7 +431,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeEntity throwingBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false);
         ThemeEntity healthyBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [throwingBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [throwingBundledTheme, healthyBundledTheme], currentPage: 1, perPage: 2, count: 2, numberOfPages: 1)));
         _mockThemeService.HasThemePack(Arg.Any<string>()).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(throwingBundledTheme.ThemeId, Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Result<Success>>(new InvalidOperationException("Unexpected failure")));
@@ -456,7 +452,7 @@ public class ThemeSynchronizerTests : IDisposable
     {
         // Arrange
         ThemeEntity brokenBundledTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [brokenBundledTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.HasThemePack(brokenBundledTheme.ThemeId).Returns(false);
         _mockThemeService.RestoreBundledThemeAsync(brokenBundledTheme.ThemeId, Arg.Any<CancellationToken>())
             .Returns(Task.FromException<Result<Success>>(new OperationCanceledException()));
@@ -489,7 +485,7 @@ public class ThemeSynchronizerTests : IDisposable
             updatedBy: Guid.NewGuid());
         DateTime? initialUpdatedOnUtc = installedTheme.UpdatedOnUtc;
         Guid? initialUpdatedBy = installedTheme.UpdatedBy;
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         _mockThemeService.HasThemePack(installedTheme.ThemeId).Returns(true);
@@ -515,7 +511,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create(version: "3.0.0");
         ThemeEntity installedTheme = _themeEntityFixture.Create(themeId: manifest.Id, version: "1.0.0", installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         _mockThemeService.HasThemePack(installedTheme.ThemeId).Returns(true);
@@ -544,7 +540,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create(version: "2.0.0");
         ThemeEntity uploadedTheme = _themeEntityFixture.Create(themeId: manifest.Id, version: "1.0.0", installSource: ThemeInstallSource.Uploaded, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [uploadedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [uploadedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         _mockThemeService.GetBundledThemeArchivePaths().Returns(["bundled.zip"]);
         _mockThemeService.HasThemePack(uploadedTheme.ThemeId).Returns(true);
         _mockThemeService.ReadManifestFromArchiveAsync("bundled.zip", Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
@@ -564,7 +560,7 @@ public class ThemeSynchronizerTests : IDisposable
         // Arrange
         ThemeManifestDto manifest = _themeManifestDtoFixture.Create(version: "1.5.0");
         ThemeEntity installedTheme = _themeEntityFixture.Create(themeId: manifest.Id, version: "1.5.0", installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
-        _mockThemeRepository.GetAllAsync<BaseFilterDto>(cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
+        _mockThemeRepository.GetAllAsync<BaseFilterDto>(shouldTrackEntities: true, cancellationToken: Arg.Any<CancellationToken>()).Returns(Result.From(_paginatedResultDtoFixture.Create(data: [installedTheme], currentPage: 1, perPage: 1, count: 1, numberOfPages: 1)));
         string archivePath = CreateArchiveFile();
         _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
         _mockThemeService.HasThemePack(installedTheme.ThemeId).Returns(true);
@@ -580,37 +576,35 @@ public class ThemeSynchronizerTests : IDisposable
     }
 
     [Fact]
-    public async Task EnsureCurrentThemeExistsAsync_WhenANonDeletedThemeIsCurrent_ShouldNotSelectAnotherTheme()
+    public void EnsureCurrentThemeExists_WhenANonDeletedThemeIsCurrent_ShouldNotSelectAnotherTheme()
     {
         // Arrange
         ThemeEntity currentTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: false, includeIsCurrent: true, isCurrent: true);
         ThemeEntity otherTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Uploaded, isDeleted: false);
 
         // Act
-        await InvokeEnsureCurrentThemeExistsAsync([currentTheme, otherTheme]);
+        ThemeSynchronizer.EnsureCurrentThemeExists(_mockThemeService, [currentTheme, otherTheme]);
 
         // Assert
         Assert.True(currentTheme.IsCurrent);
         Assert.NotEqual(true, otherTheme.IsCurrent);
-        await _mockThemeRepository.DidNotReceive().UpdateAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task EnsureCurrentThemeExistsAsync_WhenNoThemeCanBeSelected_ShouldNotSelectAnyTheme()
+    public void EnsureCurrentThemeExists_WhenNoThemeCanBeSelected_ShouldNotSelectAnyTheme()
     {
         // Arrange
         ThemeEntity deletedTheme = _themeEntityFixture.Create(installSource: ThemeInstallSource.Bundled, isDeleted: true);
 
         // Act
-        await InvokeEnsureCurrentThemeExistsAsync([deletedTheme]);
+        ThemeSynchronizer.EnsureCurrentThemeExists(_mockThemeService, [deletedTheme]);
 
         // Assert
         Assert.NotEqual(true, deletedTheme.IsCurrent);
-        await _mockThemeRepository.DidNotReceive().UpdateAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task EnsureCurrentThemeExistsAsync_WhenNoThemeIsCurrent_ShouldActivateTheDefaultTheme()
+    public void EnsureCurrentThemeExists_WhenNoThemeIsCurrent_ShouldActivateTheDefaultTheme()
     {
         // Arrange
         ThemeEntity defaultTheme = _themeEntityFixture.Create(themeId: "nemera-default", installSource: ThemeInstallSource.Bundled, isDeleted: false);
@@ -619,35 +613,33 @@ public class ThemeSynchronizerTests : IDisposable
         _mockThemeService.HasThemePack(userTheme.ThemeId).Returns(false);
 
         // Act
-        await InvokeEnsureCurrentThemeExistsAsync([userTheme, defaultTheme]);
+        ThemeSynchronizer.EnsureCurrentThemeExists(_mockThemeService, [userTheme, defaultTheme]);
 
         // Assert
         Assert.True(defaultTheme.IsCurrent);
-        await _mockThemeRepository.Received(1).UpdateAsync(Arg.Is<ThemeEntity>(theme => theme.Id == defaultTheme.Id), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task EnsureCurrentThemeExistsAsync_WhenActivatingTheDefaultThemeFails_ShouldLogAndNotThrow()
+    public async Task SynchronizeAsync_WhenANewBundledThemeIsInstalled_ShouldMarkTheInsertedThemeCurrentWithoutUpdatingIt()
     {
         // Arrange
-        ThemeEntity defaultTheme = _themeEntityFixture.Create(themeId: "nemera-default", installSource: ThemeInstallSource.Bundled, isDeleted: false);
-        _mockThemeService.HasThemePack(defaultTheme.ThemeId).Returns(true);
-        _mockThemeRepository.UpdateAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>())
-            .Returns(Error.Failure("Themes.UpdateFailed", "Failed to activate the theme"));
+        ThemeManifestDto manifest = _themeManifestDtoFixture.Create();
+        string archivePath = CreateArchiveFile();
+        _mockThemeService.GetBundledThemeArchivePaths().Returns([archivePath]);
+        _mockThemeService.ReadManifestFromArchiveAsync(archivePath, Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
+        _mockThemeService.InstallAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>()).Returns(Result.From(manifest));
+        ThemeEntity? insertedTheme = null;
+        _mockThemeRepository.InsertAsync(Arg.Do<ThemeEntity>(theme => insertedTheme = theme), Arg.Any<CancellationToken>()).Returns(Result.Created);
 
         // Act
-        await InvokeEnsureCurrentThemeExistsAsync([defaultTheme]);
+        await ThemeSynchronizer.SynchronizeAsync(_mockThemeService, _mockUnitOfWork, _mockLogger, CancellationToken.None);
 
         // Assert
-        Assert.True(defaultTheme.IsCurrent);
-        await _mockThemeRepository.Received(1).UpdateAsync(Arg.Is<ThemeEntity>(theme => theme.Id == defaultTheme.Id), Arg.Any<CancellationToken>());
-        // A failed activation must not be silent, so it is logged instead of being discarded.
-        _mockLogger.Received(1).Log(
-            LogLevel.Warning,
-            Arg.Any<EventId>(),
-            Arg.Any<object>(),
-            Arg.Any<Exception?>(),
-            Arg.Any<Func<object, Exception?, string>>());
+        Assert.NotNull(insertedTheme);
+        Assert.True(insertedTheme!.IsCurrent);
+        // A theme inserted in this synchronization is not in the database yet, so UpdateAsync would fail with ThemeNotFound.
+        await _mockThemeRepository.DidNotReceive().UpdateAsync(Arg.Any<ThemeEntity>(), Arg.Any<CancellationToken>());
+        await _mockUnitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     /// <summary>
@@ -659,19 +651,6 @@ public class ThemeSynchronizerTests : IDisposable
         string archivePath = Path.Combine(_temporaryDirectoryPath, $"theme-{Guid.NewGuid():N}.zip");
         File.WriteAllText(archivePath, "theme-pack");
         return archivePath;
-    }
-
-    /// <summary>
-    /// Invokes the private <c>EnsureCurrentThemeExistsAsync</c> method of the synchronizer.
-    /// </summary>
-    /// <param name="themes">The installed themes passed to the method.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    private async Task InvokeEnsureCurrentThemeExistsAsync(IReadOnlyList<ThemeEntity> themes)
-    {
-        MethodInfo method = typeof(ThemeSynchronizer).GetMethod("EnsureCurrentThemeExistsAsync", BindingFlags.Static | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("The method 'EnsureCurrentThemeExistsAsync' was not found on the theme synchronizer.");
-        Task task = (Task)method.Invoke(null, [_mockThemeService, _mockUnitOfWork, themes, _mockLogger, CancellationToken.None])!;
-        await task.ConfigureAwait(false);
     }
 
     /// <summary>
