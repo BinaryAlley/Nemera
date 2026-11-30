@@ -1,0 +1,51 @@
+<Project>
+    <!-- The runtime identifiers the release supports and the archive name for each one. The PDF plugin native validation, the publish loop, verification and archive naming all read this single item list. -->
+    <ItemGroup>
+        <BundledPluginRuntime Include="win-x64">
+            <ReleaseArchiveStem>windows-x64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.zip</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="win-x86">
+            <ReleaseArchiveStem>windows-x86</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.zip</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="win-arm64">
+            <ReleaseArchiveStem>windows-arm64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.zip</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="linux-x64">
+            <ReleaseArchiveStem>linux-x64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.tar.gz</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="linux-arm64">
+            <ReleaseArchiveStem>linux-arm64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.tar.gz</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="linux-musl-x64">
+            <ReleaseArchiveStem>linux-musl-x64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.tar.gz</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="osx-x64">
+            <ReleaseArchiveStem>macos-x64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.tar.gz</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+        <BundledPluginRuntime Include="osx-arm64">
+            <ReleaseArchiveStem>macos-arm64</ReleaseArchiveStem>
+            <ReleaseArchiveExtension>.tar.gz</ReleaseArchiveExtension>
+        </BundledPluginRuntime>
+    </ItemGroup>
+
+    <!-- The native runtime folders each release must contain. A shared family fallback is listed once per runtime that uses it. The list must match the folders the bundled plugins deploy: verification fails when a declared folder is missing from the staging folder or when the staging folder contains an undeclared folder. -->
+    <ItemGroup>
+        <BundledPluginRuntimeDirectory Include="win-x64" RuntimeIdentifier="win-x64" />
+        <BundledPluginRuntimeDirectory Include="win-x86" RuntimeIdentifier="win-x86" />
+        <BundledPluginRuntimeDirectory Include="win-arm64" RuntimeIdentifier="win-arm64" />
+        <BundledPluginRuntimeDirectory Include="linux-x64" RuntimeIdentifier="linux-x64" />
+        <BundledPluginRuntimeDirectory Include="linux-arm64" RuntimeIdentifier="linux-arm64" />
+        <BundledPluginRuntimeDirectory Include="linux-musl-x64" RuntimeIdentifier="linux-musl-x64" />
+        <BundledPluginRuntimeDirectory Include="osx-x64" RuntimeIdentifier="osx-x64" />
+        <BundledPluginRuntimeDirectory Include="osx" RuntimeIdentifier="osx-x64" />
+        <BundledPluginRuntimeDirectory Include="osx-arm64" RuntimeIdentifier="osx-arm64" />
+        <BundledPluginRuntimeDirectory Include="osx" RuntimeIdentifier="osx-arm64" />
+    </ItemGroup>
+</Project>

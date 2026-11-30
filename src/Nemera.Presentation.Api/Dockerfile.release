@@ -1,6 +1,6 @@
 # This image ships the published release artifacts, so the recorded plugin hashes and the image contents are the same files.
-# Build it with the published API directory as the context:
-# docker build -t nemera-api -f src/Nemera.Presentation.Api/Dockerfile.release bin/api/publish
+# Build it with the extracted Linux x64 API archive as the context.
+# docker build -t nemera-api -f src/Nemera.Presentation.Api/Dockerfile.release <extracted-Nemera-version-linux-x64-api>
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 # Curl is used by the container healthcheck to probe the /health endpoints.
@@ -16,6 +16,6 @@ WORKDIR /app
 # The app user must own the published files, because the plugin installer writes into /app/plugins.
 COPY --chown=app:app . .
 
-ENV ASPNETCORE_HTTP_PORTS=5214
+# The container branch in Program.cs binds the API to this port.
 EXPOSE 5214
 ENTRYPOINT ["dotnet", "Nemera.Presentation.Api.dll"]

@@ -9,6 +9,8 @@
         <ContainerRepository>nemera-api</ContainerRepository>
         <DockerfileTag>nemera-api</DockerfileTag>
         <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
+        <!-- The release restore sets this environment variable to restore every supported runtime in one pass. -->
+        <RuntimeIdentifiers Condition="'$(NEMERA_RELEASE_RUNTIME_IDENTIFIERS)' != ''">$(NEMERA_RELEASE_RUNTIME_IDENTIFIERS)</RuntimeIdentifiers>
     </PropertyGroup>
     <PropertyGroup Condition="'$(OfficialReleaseBuild)' == 'true'">
         <DefineConstants>$(DefineConstants);OFFICIAL_RELEASE_BUILD</DefineConstants>

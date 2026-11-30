@@ -1,8 +1,5 @@
 #region ========================================================================= USING =====================================================================================
 using FastEndpoints;
-using Nemera.Presentation.Web.Common.DependencyInjection;
-using Nemera.Presentation.Web.Common.HealthChecks;
-using Nemera.Presentation.Web.Common.Utilities;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
@@ -11,6 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Primitives;
+using Nemera.Presentation.Web.Common.DependencyInjection;
+using Nemera.Presentation.Web.Common.HealthChecks;
+using Nemera.Presentation.Web.Common.Utilities;
 using Scalar.AspNetCore;
 using Serilog;
 using System;
@@ -50,7 +50,16 @@ public class Program
             builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(5012)); // HTTP only.
         }
         else
+        {
             logPath = Path.Combine(AppContext.BaseDirectory, "logs"); // Use local binary path.
+            // A published build used to fall back to the framework's port 5000. Keep the documented default only when the host
+            // did not provide an address or a port through configuration, including ASPNETCORE_URLS, ASPNETCORE_HTTP_PORTS
+            // and ASPNETCORE_HTTPS_PORTS.
+            if (string.IsNullOrWhiteSpace(builder.Configuration["Urls"])
+                && string.IsNullOrWhiteSpace(builder.Configuration["HTTP_PORTS"])
+                && string.IsNullOrWhiteSpace(builder.Configuration["HTTPS_PORTS"]))
+                builder.WebHost.UseUrls("http://localhost:5012");
+        }
         Directory.CreateDirectory(logPath);
         if (!logPath.EndsWith(Path.DirectorySeparatorChar.ToString()))
             logPath = logPath += Path.DirectorySeparatorChar;

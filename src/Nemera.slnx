@@ -366,6 +366,7 @@
     <File Path="../global.json" />
     <File Path="../build/build.proj" />
     <File Path="../build/BundledPlugins.props" />
+    <File Path="../build/RuntimeIdentifiers.props" />
     <File Path="../build/BundledPlugins.manifest" />
     <File Path="../build/BundledPlugins.deny.manifest" />
     <File Path="../src/Nemera.Presentation.Api/Dockerfile.release" />

@@ -47,9 +47,8 @@ FROM base AS final
 WORKDIR /app
 
 COPY --from=publish --chown=app:app /app/publish .
-# The HTTP port is controlled per run mode: launchSettings.json for local development, ASPNETCORE_HTTP_PORTS here for
-# Docker, and for a published DLL run directly on a host, ASPNETCORE_URLS (or ASPNETCORE_HTTP_PORTS) must be set.
-ENV ASPNETCORE_HTTP_PORTS=5012
+# The container branch in Program.cs binds the web client to this port. Direct published runs default to the documented
+# address and can override it with ASPNETCORE_URLS, ASPNETCORE_HTTP_PORTS or ASPNETCORE_HTTPS_PORTS.
 EXPOSE 5012
 ENTRYPOINT ["dotnet", "Nemera.Presentation.Web.dll"]
 
