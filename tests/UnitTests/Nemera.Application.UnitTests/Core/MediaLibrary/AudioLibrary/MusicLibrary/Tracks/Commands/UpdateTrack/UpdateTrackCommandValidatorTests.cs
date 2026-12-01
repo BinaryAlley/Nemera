@@ -3,10 +3,6 @@ using Bogus;
 using Nemera.Application.Core.MediaLibrary.AudioLibrary.MusicLibrary.Tracks.Commands.UpdateTrack;
 using Nemera.Application.Fixtures.Core.MediaLibrary.AudioLibrary.MusicLibrary.Tracks.Commands.UpdateTrack;
 using Nemera.Application.UnitTests.Common.Setup;
-using Nemera.Contracts.DTO.Common;
-using Nemera.Contracts.DTO.MediaContributors;
-using Nemera.Contracts.DTO.MediaLibrary.AudioLibrary;
-using Nemera.Contracts.DTO.MediaLibrary.AudioLibrary.MusicLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.Common;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaContributors;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.AudioLibrary;
@@ -18,6 +14,7 @@ using Nemera.Domain.SharedKernel.Common.Enums.MediaContributors;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.UnitTests.Core.MediaLibrary.AudioLibrary.MusicLibrary.Tracks.Commands.UpdateTrack;
@@ -363,7 +360,7 @@ public class UpdateTrackCommandValidatorTests
         List<Error> result = _validator.TestValidate(command);
 
         // Assert
-        result.ShouldHaveValidationError(Errors.Metadata.MetadataCannotBeNull);
+        result.ShouldHaveValidationError(ApplicationErrors.Metadata.MetadataCannotBeNull);
     }
 
     [Fact]

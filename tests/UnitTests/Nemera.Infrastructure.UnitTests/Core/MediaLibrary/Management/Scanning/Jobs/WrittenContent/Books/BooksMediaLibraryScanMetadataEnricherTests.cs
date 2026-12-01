@@ -1,4 +1,6 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nemera.Application.Common.DataAccess.Entities.MediaContributors;
 using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Application.Common.DataAccess.Entities.Plugins;
@@ -16,11 +18,11 @@ using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.DTO.MediaContributors;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaContributors;
+using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Domain.Common.Events;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.Core.BoundedContexts.LibraryManagementBoundedContext.LibraryAggregate.ValueObjects;
-using Nemera.Domain.Core.BoundedContexts.LibraryManagementBoundedContext.LibraryScanAggregate.Events;
 using Nemera.Domain.Core.BoundedContexts.LibraryManagementBoundedContext.LibraryScanAggregate.ValueObjects;
 using Nemera.Domain.Core.BoundedContexts.UserManagementBoundedContext.UserAggregate.ValueObjects;
 using Nemera.Domain.Fixtures.Core.BoundedContexts.LibraryManagementBoundedContext.LibraryAggregate.ValueObjects;
@@ -30,13 +32,10 @@ using Nemera.Domain.SharedKernel.Common.Enums.MediaContributors;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaLibrary;
 using Nemera.Infrastructure.Core.MediaLibrary.Management.Scanning.Jobs.WrittenContent.Books;
 using Nemera.Plugins.Contracts.Core.Metadata;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 #endregion
@@ -65,6 +64,7 @@ public class BooksMediaLibraryScanMetadataEnricherTests
     private readonly LibraryMetadataProviderConfigurationEntityFixture _libraryMetadataProviderConfigurationEntityFixture = new();
     private readonly BookEntityFixture _bookEntityFixture = new();
     private readonly BookMetadataDtoFixture _bookMetadataDtoFixture = new();
+    private readonly WrittenContentMetadataDtoFixture _writtenContentMetadataDtoFixture = new();
     private readonly MediaContributorDtoFixture _mediaContributorDtoFixture = new();
     private readonly MediaContributorEntityFixture _mediaContributorEntityFixture = new();
     private readonly UserSettingsEntityFixture _userSettingsEntityFixture = new();
@@ -193,6 +193,50 @@ public class BooksMediaLibraryScanMetadataEnricherTests
             .Returns((MetadataDto?)null);
         _mockProviderB.GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>())
             .Returns((MetadataDto?)CreateApplicableBookMetadata("Dune"));
+
+        // Act
+        await _sut.EnrichAsync(_libraryId, _scanId, _userId, CancellationToken.None);
+
+        // Assert
+        await _mockProviderA.Received(1).GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>());
+        await _mockProviderB.Received(1).GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>());
+        Assert.Equal(MetadataStatus.Enriched, book.MetadataStatus);
+        Assert.Equal(PROVIDER_B_NAME, book.MetadataProvider);
+    }
+
+    [Fact]
+    public async Task EnrichAsync_WhenTheFirstProviderReturnsMetadataWithoutWrittenContentMetadata_ShouldQueryTheFollowingProviders()
+    {
+        // Arrange
+        BookEntity book = _bookEntityFixture.Create(libraryId: _libraryId.Value);
+        SetupBooks(book);
+        _mockProviderA.GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>())
+            .Returns((MetadataDto?)_bookMetadataDtoFixture.Create(includeMetadata: false));
+        _mockProviderB.GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>())
+            .Returns((MetadataDto?)CreateApplicableBookMetadata("Dune"));
+
+        // Act
+        await _sut.EnrichAsync(_libraryId, _scanId, _userId, CancellationToken.None);
+
+        // Assert
+        await _mockProviderA.Received(1).GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>());
+        await _mockProviderB.Received(1).GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>());
+        Assert.Equal(MetadataStatus.Enriched, book.MetadataStatus);
+        Assert.Equal(PROVIDER_B_NAME, book.MetadataProvider);
+    }
+
+    [Fact]
+    public async Task EnrichAsync_WhenAggregationIsEnabledAndAProviderReturnsMetadataWithoutWrittenContentMetadata_ShouldSkipIt()
+    {
+        // Arrange
+        _mockUserSettingsRepository.GetByUserIdAsync(_userId.Value, Arg.Any<CancellationToken>())
+            .Returns(Result<UserSettingsEntity?>.Success(_userSettingsEntityFixture.Create(userId: _userId.Value, shouldAggregateMetadataWhenMissing: true)));
+        BookEntity book = _bookEntityFixture.Create(libraryId: _libraryId.Value);
+        SetupBooks(book);
+        _mockProviderA.GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>())
+            .Returns((MetadataDto?)_bookMetadataDtoFixture.Create(includeMetadata: false));
+        _mockProviderB.GetMetadataAsync(Arg.Any<MetadataLookupDto>(), Arg.Any<CancellationToken>())
+            .Returns((MetadataDto?)CreateApplicableBookMetadata("Dune Messiah"));
 
         // Act
         await _sut.EnrichAsync(_libraryId, _scanId, _userId, CancellationToken.None);
@@ -377,7 +421,7 @@ public class BooksMediaLibraryScanMetadataEnricherTests
     private BookMetadataDto CreateApplicableBookMetadata(string title, List<MediaContributorDto>? contributors = null)
     {
         return _bookMetadataDtoFixture.Create(
-            title: title,
+            metadata: _writtenContentMetadataDtoFixture.Create(title: title),
             contributors: contributors);
     }
 }

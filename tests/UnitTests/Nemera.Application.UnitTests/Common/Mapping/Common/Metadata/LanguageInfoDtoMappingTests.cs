@@ -2,6 +2,7 @@
 using Nemera.Application.Common.Mapping.Common.Metadata;
 using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.Fixtures.Core.DTO.Common;
+using Nemera.Domain.Common.Errors;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.Common.ValueObjects.Metadata;
 using System.Diagnostics.CodeAnalysis;
@@ -48,5 +49,33 @@ public class LanguageInfoDtoMappingTests
         Assert.Equal(dto.LanguageCode!.ToLowerInvariant(), result.Value.LanguageCode);
         Assert.Equal(dto.LanguageName, result.Value.LanguageName);
         Assert.False(result.Value.NativeName.HasValue);
+    }
+
+    [Fact]
+    public void ToDomainValueObject_WhenLanguageCodeIsMissing_ShouldReturnLanguageCodeCannotBeEmptyError()
+    {
+        // Arrange
+        LanguageInfoDto dto = _languageInfoDtoFixture.Create(includeLanguageCode: false);
+
+        // Act
+        Result<LanguageInfo> result = dto.ToDomainValueObject();
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(Errors.Metadata.LanguageCodeCannotBeEmpty, result.FirstError);
+    }
+
+    [Fact]
+    public void ToDomainValueObject_WhenLanguageNameIsMissing_ShouldReturnLanguageNameCannotBeEmptyError()
+    {
+        // Arrange
+        LanguageInfoDto dto = _languageInfoDtoFixture.Create(includeLanguageName: false);
+
+        // Act
+        Result<LanguageInfo> result = dto.ToDomainValueObject();
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(Errors.Metadata.LanguageNameCannotBeEmpty, result.FirstError);
     }
 }

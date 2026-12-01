@@ -3,6 +3,7 @@ using Nemera.Application.Common.Infrastructure.Validation;
 using Nemera.Application.Common.Utilities;
 using Nemera.Domain.Common.Errors;
 using System;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Core.MediaLibrary.AudioLibrary.MusicLibrary.Artists.Commands.AddArtist;
@@ -30,7 +31,7 @@ public class AddArtistCommandValidator : AbstractValidator<AddArtistCommand>
         // Validates the identifying details of the artist.
         RuleFor(command => command.Metadata)
             .NotNull()
-            .WithError(Errors.Metadata.MetadataCannotBeNull)
+            .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
             .ChildRules(metadata =>
             {
                 metadata.RuleFor(m => m!.Name)
@@ -213,7 +214,7 @@ public class AddArtistCommandValidator : AbstractValidator<AddArtistCommand>
                 // Validates the metadata of the album: title, lengths, release types and status, and disc and track counts.
                 album.RuleFor(a => a!.Metadata)
                     .NotNull()
-                    .WithError(Errors.Metadata.MetadataCannotBeNull)
+                    .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
                     .ChildRules(metadata =>
                     {
                         metadata.RuleFor(m => m!.Title)
@@ -476,7 +477,7 @@ public class AddArtistCommandValidator : AbstractValidator<AddArtistCommand>
                         // Validates the audio metadata of the track: title, lengths, release information, languages, genres and tags.
                         track.RuleFor(t => t!.Metadata)
                             .NotNull()
-                            .WithError(Errors.Metadata.MetadataCannotBeNull)
+                            .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
                             .ChildRules(trackMetadata =>
                             {
                                 trackMetadata.RuleFor(m => m!.Title)

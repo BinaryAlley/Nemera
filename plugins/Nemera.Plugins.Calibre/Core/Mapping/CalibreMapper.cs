@@ -1,6 +1,7 @@
 #region ========================================================================= USING =====================================================================================
 using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.DTO.MediaContributors;
+using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaContributors;
@@ -30,16 +31,17 @@ internal static class CalibreMapper
         float? volumeNumber = document.SeriesIndex is > 0 ? (float?)document.SeriesIndex : null;
 
         return new BookMetadataDto(
-            Title: document.Title,
-            OriginalTitle: null,
-            Description: StripHtml(document.Description),
-            ReleaseInfo: BuildReleaseInfo(document.PublishDate),
-            Genres: null,
-            Tags: [.. document.Subjects.Select(subject => new TagDto(Name: subject))],
-            Language: MapLanguage(document.LanguageCode),
-            OriginalLanguage: null,
-            Publisher: document.Publisher,
-            PageCount: null,
+            Metadata: new WrittenContentMetadataDto(
+                Title: document.Title,
+                OriginalTitle: null,
+                Description: StripHtml(document.Description),
+                ReleaseInfo: BuildReleaseInfo(document.PublishDate),
+                Genres: null,
+                Tags: [.. document.Subjects.Select(subject => new TagDto(Name: subject))],
+                Language: MapLanguage(document.LanguageCode),
+                OriginalLanguage: null,
+                Publisher: document.Publisher,
+                PageCount: null),
             Format: null,
             Edition: null,
             VolumeNumber: volumeNumber,

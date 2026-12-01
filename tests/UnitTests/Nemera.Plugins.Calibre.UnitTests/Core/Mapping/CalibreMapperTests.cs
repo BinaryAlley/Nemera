@@ -58,12 +58,12 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Equal("Test Book Title", result.Title);
-        Assert.Equal("A test description with markup .", result.Description);
-        Assert.Equal("Test Publisher", result.Publisher);
-        Assert.NotNull(result.ReleaseInfo);
-        Assert.Equal(new DateOnly(2015, 6, 15), result.ReleaseInfo!.OriginalReleaseDate);
-        Assert.Equal(2015, result.ReleaseInfo.OriginalReleaseYear);
+        Assert.Equal("Test Book Title", result.Metadata!.Title);
+        Assert.Equal("A test description with markup .", result.Metadata!.Description);
+        Assert.Equal("Test Publisher", result.Metadata!.Publisher);
+        Assert.NotNull(result.Metadata!.ReleaseInfo);
+        Assert.Equal(new DateOnly(2015, 6, 15), result.Metadata!.ReleaseInfo!.OriginalReleaseDate);
+        Assert.Equal(2015, result.Metadata!.ReleaseInfo.OriginalReleaseYear);
         Assert.Equal("The Series", result.Series!.Title);
         Assert.Equal(2.5f, result.VolumeNumber);
         Assert.Equal("B00TEST1", result.ASIN);
@@ -72,7 +72,7 @@ public class CalibreMapperTests
         Assert.Equal("ocm12345678", result.OCLCNumber);
         Assert.Equal("OL100M", result.OpenLibraryId);
         Assert.Equal("google-id", result.GoogleBooksId);
-        Assert.Null(result.Genres);
+        Assert.Null(result.Metadata!.Genres);
         Assert.Null(result.CoverImagePath);
     }
 
@@ -86,7 +86,7 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Equal("A & B description with multiple spaces", result.Description);
+        Assert.Equal("A & B description with multiple spaces", result.Metadata!.Description);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Null(result.Description);
+        Assert.Null(result.Metadata!.Description);
     }
 
     [Theory]
@@ -182,10 +182,10 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Null(result.Genres);
-        Assert.Equal(2, result.Tags!.Count);
-        Assert.Equal("Science fiction", result.Tags[0].Name);
-        Assert.Equal("Space opera", result.Tags[1].Name);
+        Assert.Null(result.Metadata!.Genres);
+        Assert.Equal(2, result.Metadata!.Tags!.Count);
+        Assert.Equal("Science fiction", result.Metadata!.Tags[0].Name);
+        Assert.Equal("Space opera", result.Metadata!.Tags[1].Name);
     }
 
     [Fact]
@@ -304,8 +304,8 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Equal("zz", result.Language!.LanguageCode);
-        Assert.Equal("zz", result.Language.LanguageName);
+        Assert.Equal("zz", result.Metadata!.Language!.LanguageCode);
+        Assert.Equal("zz", result.Metadata!.Language.LanguageName);
     }
 
     [Fact]
@@ -318,7 +318,7 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Null(result.Language);
+        Assert.Null(result.Metadata!.Language);
     }
 
     [Fact]
@@ -331,10 +331,10 @@ public class CalibreMapperTests
         BookMetadataDto result = CalibreMapper.Map(document);
 
         // Assert
-        Assert.Null(result.Title);
-        Assert.Null(result.Description);
-        Assert.NotNull(result.ReleaseInfo);
-        Assert.Null(result.Publisher);
+        Assert.Null(result.Metadata!.Title);
+        Assert.Null(result.Metadata!.Description);
+        Assert.NotNull(result.Metadata!.ReleaseInfo);
+        Assert.Null(result.Metadata!.Publisher);
         Assert.Null(result.Series);
         Assert.Null(result.VolumeNumber);
         Assert.Null(result.Ratings);
@@ -351,12 +351,12 @@ public class CalibreMapperTests
 
         // Assert
         // A book without a publication date must still be enrichable, so the release info is present with empty fields.
-        Assert.NotNull(result.ReleaseInfo);
-        Assert.Null(result.ReleaseInfo!.OriginalReleaseDate);
-        Assert.Null(result.ReleaseInfo.OriginalReleaseYear);
-        Assert.Null(result.ReleaseInfo.ReReleaseDate);
-        Assert.Null(result.ReleaseInfo.ReReleaseYear);
-        Assert.Null(result.ReleaseInfo.ReleaseCountry);
-        Assert.Null(result.ReleaseInfo.ReleaseVersion);
+        Assert.NotNull(result.Metadata!.ReleaseInfo);
+        Assert.Null(result.Metadata!.ReleaseInfo!.OriginalReleaseDate);
+        Assert.Null(result.Metadata!.ReleaseInfo.OriginalReleaseYear);
+        Assert.Null(result.Metadata!.ReleaseInfo.ReReleaseDate);
+        Assert.Null(result.Metadata!.ReleaseInfo.ReReleaseYear);
+        Assert.Null(result.Metadata!.ReleaseInfo.ReleaseCountry);
+        Assert.Null(result.Metadata!.ReleaseInfo.ReleaseVersion);
     }
 }

@@ -4,6 +4,7 @@ using Nemera.Application.Common.Utilities;
 using Nemera.Domain.Common.Errors;
 using Nemera.Domain.SharedKernel.Common.Enums.BookLibrary;
 using System;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Core.MediaLibrary.WrittenContentLibrary.BookLibrary.Books.Commands.UpdateBook;
@@ -41,7 +42,7 @@ public class UpdateBookCommandValidator : AbstractValidator<UpdateBookCommand>
         // Validates the metadata of the book: title, lengths, release information, languages, genres and tags.
         RuleFor(command => command.Metadata)
             .NotNull()
-            .WithError(Errors.Metadata.MetadataCannotBeNull)
+            .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
             .ChildRules(metadata =>
             {
                 metadata.RuleFor(m => m!.Title)

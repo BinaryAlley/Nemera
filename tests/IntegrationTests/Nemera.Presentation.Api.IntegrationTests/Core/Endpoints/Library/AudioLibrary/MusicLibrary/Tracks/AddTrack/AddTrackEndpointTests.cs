@@ -1,17 +1,16 @@
 #region ========================================================================= USING =====================================================================================
 using Bogus;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Nemera.Application.Common.DataAccess.Entities.Common;
-using Nemera.Application.Common.DataAccess.Entities.MediaContributors;
 using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.AudioLibrary.MusicLibrary;
-using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.Management;
-using Nemera.Application.Common.DataAccess.Entities.UsersManagement;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.MediaContributors;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.MediaLibrary.AudioLibrary.MusicLibrary;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.MediaLibrary.Management;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.UsersManagement;
 using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.DTO.MediaContributors;
-using Nemera.Contracts.DTO.MediaLibrary.AudioLibrary;
 using Nemera.Contracts.DTO.MediaLibrary.AudioLibrary.MusicLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.Common;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaContributors;
@@ -27,9 +26,6 @@ using Nemera.Domain.SharedKernel.Common.Enums.Common;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaContributors;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaLibrary;
 using Nemera.Presentation.Api.IntegrationTests.Common.Setup;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -42,6 +38,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Presentation.Api.IntegrationTests.Core.Endpoints.Library.AudioLibrary.MusicLibrary.Tracks.AddTrack;
@@ -329,7 +326,7 @@ public class AddTrackEndpointTests : IClassFixture<AuthenticatedNemeraApiFactory
         HttpResponseMessage response = await PostTrackAsync(artistId, albumId, request);
 
         // Assert
-        await AssertUnprocessableEntityWithValidationErrors(response, BuildInstancePath(artistId, albumId), Errors.Metadata.MetadataCannotBeNull.Description);
+        await AssertUnprocessableEntityWithValidationErrors(response, BuildInstancePath(artistId, albumId), ApplicationErrors.Metadata.MetadataCannotBeNull.Description);
     }
 
     [Fact]
