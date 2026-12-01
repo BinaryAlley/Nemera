@@ -3,6 +3,7 @@ using Nemera.Application.Common.Infrastructure.Validation;
 using Nemera.Application.Common.Utilities;
 using Nemera.Domain.Common.Errors;
 using System;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Core.MediaLibrary.AudioLibrary.MusicLibrary.Tracks.Commands.UpdateTrack;
@@ -60,7 +61,7 @@ public class UpdateTrackCommandValidator : AbstractValidator<UpdateTrackCommand>
         // Validates the audio metadata of the track: title, lengths, release information, languages, genres and tags.
         RuleFor(command => command.Metadata)
             .NotNull()
-            .WithError(Errors.Metadata.MetadataCannotBeNull)
+            .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
             .ChildRules(trackMetadata =>
             {
                 trackMetadata.RuleFor(m => m!.Title)

@@ -1,10 +1,7 @@
 #region ========================================================================= USING =====================================================================================
 using Nemera.Contracts.DTO.Common;
-using Nemera.Contracts.DTO.MediaContributors;
-using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
-using Nemera.Contracts.Requests.MediaLibrary.WrittenContentLibrary.BookLibrary.Books;
 using Nemera.Domain.SharedKernel.Common.Enums.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.Common;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaContributors;
@@ -12,9 +9,7 @@ using Nemera.Plugins.OpenLibrary.Common.Models.Contracts.Responses;
 using Nemera.Plugins.OpenLibrary.Core.Mapping;
 using Nemera.Plugins.OpenLibrary.Fixtures.Common.Models.Contracts.Responses;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Text.Json;
 #endregion
 
@@ -172,15 +167,15 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapSearchCandidate(lookup, document);
 
         // Assert
-        Assert.Equal("Search Title", result.Title);
-        Assert.Equal(2003, result.ReleaseInfo!.OriginalReleaseYear);
-        Assert.Equal("Search Publisher", result.Publisher);
-        Assert.Equal(250, result.PageCount);
-        Assert.Contains(result.Genres!, genre => genre.Name == "Science fiction");
-        Assert.DoesNotContain(result.Genres!, genre => genre.Name == "Space");
-        Assert.Contains(result.Tags!, tag => tag.Name == "Science fiction");
-        Assert.Contains(result.Tags!, tag => tag.Name == "Space");
-        Assert.Null(result.ReleaseInfo.ReleaseCountry);
+        Assert.Equal("Search Title", result.Metadata!.Title);
+        Assert.Equal(2003, result.Metadata!.ReleaseInfo!.OriginalReleaseYear);
+        Assert.Equal("Search Publisher", result.Metadata!.Publisher);
+        Assert.Equal(250, result.Metadata!.PageCount);
+        Assert.Contains(result.Metadata!.Genres!, genre => genre.Name == "Science fiction");
+        Assert.DoesNotContain(result.Metadata!.Genres!, genre => genre.Name == "Space");
+        Assert.Contains(result.Metadata!.Tags!, tag => tag.Name == "Science fiction");
+        Assert.Contains(result.Metadata!.Tags!, tag => tag.Name == "Space");
+        Assert.Null(result.Metadata!.ReleaseInfo.ReleaseCountry);
         BookRatingDto rating = Assert.Single(result.Ratings!);
         Assert.Equal(4.1m, rating.Value);
         Assert.Equal(5m, rating.MaxValue);
@@ -235,28 +230,28 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, edition, work, [author], ratings);
 
         // Assert
-        Assert.Equal("Edition Title", result.Title);
-        Assert.Equal("Original Title", result.OriginalTitle);
-        Assert.Equal("A work description", result.Description);
-        Assert.Equal(new DateOnly(1987, 6, 1), result.ReleaseInfo!.OriginalReleaseDate);
-        Assert.Equal(1987, result.ReleaseInfo.OriginalReleaseYear);
-        Assert.Equal(new DateOnly(2010, 5, 1), result.ReleaseInfo.ReReleaseDate);
-        Assert.Equal(2010, result.ReleaseInfo.ReReleaseYear);
-        Assert.Equal(ReleaseCountry.US, result.ReleaseInfo.ReleaseCountry);
-        Assert.Equal("First Edition", result.ReleaseInfo.ReleaseVersion);
-        GenreDto genre = Assert.Single(result.Genres!);
+        Assert.Equal("Edition Title", result.Metadata!.Title);
+        Assert.Equal("Original Title", result.Metadata!.OriginalTitle);
+        Assert.Equal("A work description", result.Metadata!.Description);
+        Assert.Equal(new DateOnly(1987, 6, 1), result.Metadata!.ReleaseInfo!.OriginalReleaseDate);
+        Assert.Equal(1987, result.Metadata!.ReleaseInfo.OriginalReleaseYear);
+        Assert.Equal(new DateOnly(2010, 5, 1), result.Metadata!.ReleaseInfo.ReReleaseDate);
+        Assert.Equal(2010, result.Metadata!.ReleaseInfo.ReReleaseYear);
+        Assert.Equal(ReleaseCountry.US, result.Metadata!.ReleaseInfo.ReleaseCountry);
+        Assert.Equal("First Edition", result.Metadata!.ReleaseInfo.ReleaseVersion);
+        GenreDto genre = Assert.Single(result.Metadata!.Genres!);
         Assert.Equal("Fantasy", genre.Name);
-        Assert.Equal(3, result.Tags!.Count);
-        Assert.Contains(result.Tags, tag => tag.Name == "Science fiction");
-        Assert.Contains(result.Tags, tag => tag.Name == "History");
-        Assert.Contains(result.Tags, tag => tag.Name == "Space");
-        Assert.Equal("en", result.Language!.LanguageCode);
-        Assert.False(string.IsNullOrWhiteSpace(result.Language.LanguageName));
-        Assert.Equal("fre", result.OriginalLanguage!.LanguageCode);
-        Assert.Equal("fre", result.OriginalLanguage.LanguageName);
-        Assert.Null(result.OriginalLanguage.NativeName);
-        Assert.Equal("Publisher Co", result.Publisher);
-        Assert.Equal(320, result.PageCount);
+        Assert.Equal(3, result.Metadata!.Tags!.Count);
+        Assert.Contains(result.Metadata!.Tags, tag => tag.Name == "Science fiction");
+        Assert.Contains(result.Metadata!.Tags, tag => tag.Name == "History");
+        Assert.Contains(result.Metadata!.Tags, tag => tag.Name == "Space");
+        Assert.Equal("en", result.Metadata!.Language!.LanguageCode);
+        Assert.False(string.IsNullOrWhiteSpace(result.Metadata!.Language.LanguageName));
+        Assert.Equal("fre", result.Metadata!.OriginalLanguage!.LanguageCode);
+        Assert.Equal("fre", result.Metadata!.OriginalLanguage.LanguageName);
+        Assert.Null(result.Metadata!.OriginalLanguage.NativeName);
+        Assert.Equal("Publisher Co", result.Metadata!.Publisher);
+        Assert.Equal(320, result.Metadata!.PageCount);
         Assert.Equal(BookFormat.Hardcover, result.Format);
         Assert.Equal("First Edition", result.Edition);
         Assert.Equal(3, result.VolumeNumber);
@@ -305,7 +300,7 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, edition, null, [], null);
 
         // Assert
-        Assert.Equal(expected, result.ReleaseInfo!.ReleaseCountry);
+        Assert.Equal(expected, result.Metadata!.ReleaseInfo!.ReleaseCountry);
     }
 
     [Fact]
@@ -319,10 +314,10 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, null, work, [], null);
 
         // Assert
-        Assert.Equal(2, result.Genres!.Count);
-        Assert.Contains(result.Genres, genre => genre.Name == "Science fiction");
-        Assert.Contains(result.Genres, genre => genre.Name == "History");
-        Assert.DoesNotContain(result.Genres, genre => genre.Name == "Space");
+        Assert.Equal(2, result.Metadata!.Genres!.Count);
+        Assert.Contains(result.Metadata!.Genres, genre => genre.Name == "Science fiction");
+        Assert.Contains(result.Metadata!.Genres, genre => genre.Name == "History");
+        Assert.DoesNotContain(result.Metadata!.Genres, genre => genre.Name == "Space");
     }
 
     [Fact]
@@ -336,8 +331,8 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, null, null, [], null, fallback);
 
         // Assert
-        Assert.Equal(2001, result.ReleaseInfo!.OriginalReleaseYear);
-        Assert.Null(result.ReleaseInfo.OriginalReleaseDate);
+        Assert.Equal(2001, result.Metadata!.ReleaseInfo!.OriginalReleaseYear);
+        Assert.Null(result.Metadata!.ReleaseInfo.OriginalReleaseDate);
     }
 
     [Fact]
@@ -351,10 +346,10 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, edition, null, [], null);
 
         // Assert
-        Assert.NotNull(result.Language);
-        Assert.Equal("xxq", result.Language!.LanguageCode);
-        Assert.Equal("xxq", result.Language.LanguageName);
-        Assert.Null(result.Language.NativeName);
+        Assert.NotNull(result.Metadata!.Language);
+        Assert.Equal("xxq", result.Metadata!.Language!.LanguageCode);
+        Assert.Equal("xxq", result.Metadata!.Language.LanguageName);
+        Assert.Null(result.Metadata!.Language.NativeName);
     }
 
     [Fact]
@@ -368,7 +363,7 @@ public class OpenLibraryMapperTests
         BookMetadataDto result = OpenLibraryMapper.MapDetailed(lookup, null, work, [], null);
 
         // Assert
-        Assert.Equal("A plain description", result.Description);
+        Assert.Equal("A plain description", result.Metadata!.Description);
     }
 
     [Fact]
@@ -382,7 +377,7 @@ public class OpenLibraryMapperTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Null(result.Title);
+        Assert.Null(result.Metadata!.Title);
         Assert.Null(result.Format);
         Assert.Null(result.Edition);
         Assert.Null(result.OpenLibraryId);

@@ -39,7 +39,7 @@ public class CalibreBookMetadataProviderTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Equal("Test Book Title", result!.Title);
+            Assert.Equal("Test Book Title", result!.Metadata!.Title);
         }
         finally
         {
@@ -85,7 +85,7 @@ public class CalibreBookMetadataProviderTests
 
             // Assert
             BookMetadataDto metadata = Assert.IsType<BookMetadataDto>(Assert.Single(result));
-            Assert.Equal("Test Book Title", metadata.Title);
+            Assert.Equal("Test Book Title", metadata.Metadata!.Title);
         }
         finally
         {

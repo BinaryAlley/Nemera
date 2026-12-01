@@ -2,6 +2,7 @@
 using Nemera.Contracts.DTO.Common;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.Common.ValueObjects.Metadata;
+using DomainErrors = Nemera.Domain.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Common.Mapping.Common.Metadata;
@@ -20,9 +21,14 @@ public static class LanguageInfoDtoMapping
     /// </returns>
     public static Result<LanguageInfo> ToDomainValueObject(this LanguageInfoDto dto)
     {
+        if (string.IsNullOrWhiteSpace(dto.LanguageCode))
+            return DomainErrors.Metadata.LanguageCodeCannotBeEmpty;
+        if (string.IsNullOrWhiteSpace(dto.LanguageName))
+            return DomainErrors.Metadata.LanguageNameCannotBeEmpty;
+
         return LanguageInfo.Create(
-            dto.LanguageCode!,
-            dto.LanguageName!,
+            dto.LanguageCode,
+            dto.LanguageName,
             Optional<string>.FromNullable(dto.NativeName)
         );
     }

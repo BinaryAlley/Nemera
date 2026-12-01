@@ -1,5 +1,5 @@
 #region ========================================================================= USING =====================================================================================
-using Nemera.Application.Common.DataAccess.Entities.MediaLibrary.Management;
+using Microsoft.Extensions.DependencyInjection;
 using Nemera.Application.Common.DataAccess.Entities.UsersManagement;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.MediaLibrary.Management;
 using Nemera.Application.Fixtures.Common.DataAccess.Entities.UsersManagement;
@@ -15,7 +15,6 @@ using Nemera.Domain.Common.Errors;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaLibrary;
 using Nemera.Presentation.Api.Core.Endpoints.Library.AudioLibrary.MusicLibrary.Artists.AddArtist;
 using Nemera.Presentation.Api.IntegrationTests.Common.Setup;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -27,6 +26,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Presentation.Api.IntegrationTests.Core.Endpoints.Library.AudioLibrary.MusicLibrary.Artists.AddArtist;
@@ -143,7 +143,7 @@ public class AddArtistEndpointTests : IClassFixture<AuthenticatedNemeraApiFactor
         HttpResponseMessage response = await _client.PostAsJsonAsync($"/api/v1/libraries/{libraryId}/artists", request);
 
         // Assert
-        await AssertUnprocessableEntityWithValidationErrors(response, $"/api/v1/libraries/{libraryId}/artists", Errors.Metadata.MetadataCannotBeNull.Description);
+        await AssertUnprocessableEntityWithValidationErrors(response, $"/api/v1/libraries/{libraryId}/artists", ApplicationErrors.Metadata.MetadataCannotBeNull.Description);
     }
 
     [Fact]

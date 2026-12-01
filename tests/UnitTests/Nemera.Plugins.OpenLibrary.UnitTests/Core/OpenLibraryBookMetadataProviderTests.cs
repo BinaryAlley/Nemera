@@ -1,7 +1,6 @@
 #region ========================================================================= USING =====================================================================================
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
-using Nemera.Contracts.Requests.MediaLibrary.WrittenContentLibrary.BookLibrary.Books;
 using Nemera.Domain.SharedKernel.Common.Enums.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaLibrary;
 using Nemera.Plugins.OpenLibrary.Common.Models.DTO.Settings;
@@ -97,9 +96,9 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         BookMetadataDto metadata = Assert.IsType<BookMetadataDto>(Assert.Single(result));
-        Assert.Equal("Edition Title", metadata.Title);
-        Assert.Equal("Publisher Co", metadata.Publisher);
-        Assert.Equal(320, metadata.PageCount);
+        Assert.Equal("Edition Title", metadata.Metadata!.Title);
+        Assert.Equal("Publisher Co", metadata.Metadata!.Publisher);
+        Assert.Equal(320, metadata.Metadata!.PageCount);
         Assert.Equal(BookFormat.Hardcover, metadata.Format);
         Assert.Equal("First Edition", metadata.Edition);
         Assert.Equal(3, metadata.VolumeNumber);
@@ -150,7 +149,7 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         BookMetadataDto metadata = Assert.IsType<BookMetadataDto>(Assert.Single(result));
-        Assert.Equal("Edition Title", metadata.Title);
+        Assert.Equal("Edition Title", metadata.Metadata!.Title);
         Assert.Equal("OL100M", metadata.OpenLibraryId);
         Assert.Contains(handler.Requests, request => request.RequestUri!.AbsolutePath == "/works/OL200W/editions.json");
         Assert.Contains(handler.Requests, request => request.RequestUri!.AbsolutePath == "/works/OL200W/ratings.json");
@@ -170,10 +169,10 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         BookMetadataDto metadata = Assert.IsType<BookMetadataDto>(Assert.Single(result));
-        Assert.Equal("Search Title", metadata.Title);
-        Assert.Equal(2001, metadata.ReleaseInfo!.OriginalReleaseYear);
-        Assert.Equal("Search Publisher", metadata.Publisher);
-        Assert.Equal(250, metadata.PageCount);
+        Assert.Equal("Search Title", metadata.Metadata!.Title);
+        Assert.Equal(2001, metadata.Metadata!.ReleaseInfo!.OriginalReleaseYear);
+        Assert.Equal("Search Publisher", metadata.Metadata!.Publisher);
+        Assert.Equal(250, metadata.Metadata!.PageCount);
         Assert.Contains(handler.Requests, request => request.RequestUri!.AbsolutePath == "/search.json");
     }
 
@@ -299,7 +298,7 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("Edition Title", result!.Title);
+        Assert.Equal("Edition Title", result!.Metadata!.Title);
     }
 
     [Fact]
@@ -343,8 +342,8 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("Edition Title", result.Title);
-        Assert.Equal("A work description", result.Description);
+        Assert.Equal("Edition Title", result.Metadata!.Title);
+        Assert.Equal("A work description", result.Metadata!.Description);
         Assert.Equal("OL100M", result.OpenLibraryId);
         Assert.Equal(BookFormat.Hardcover, result.Format);
         Assert.Equal(3, result.VolumeNumber);
@@ -374,7 +373,7 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("Work Title", result.Title);
+        Assert.Equal("Work Title", result.Metadata!.Title);
         Assert.Equal("OL200W", result.OpenLibraryId);
     }
 
@@ -393,7 +392,7 @@ public class OpenLibraryBookMetadataProviderTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("Fallback Edition", result.Title);
+        Assert.Equal("Fallback Edition", result.Metadata!.Title);
         Assert.Equal("OL600M", result.OpenLibraryId);
         Assert.Contains(handler.Requests, request => request.RequestUri!.AbsolutePath == "/books/OL600M.json");
     }

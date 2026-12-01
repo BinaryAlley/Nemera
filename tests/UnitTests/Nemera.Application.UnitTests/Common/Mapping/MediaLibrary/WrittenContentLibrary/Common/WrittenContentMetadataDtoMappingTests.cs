@@ -3,6 +3,7 @@ using Nemera.Application.Common.Mapping.MediaLibrary.WrittenContentLibrary.Commo
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.Common;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary;
+using Nemera.Domain.Common.Errors;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.Core.BoundedContexts.WrittenContentLibraryBoundedContext.BookLibraryAggregate.ValueObjects;
 using System;
@@ -73,6 +74,52 @@ public class WrittenContentMetadataDtoMappingTests
         Assert.False(result.Value.OriginalLanguage.HasValue);
         Assert.False(result.Value.Publisher.HasValue);
         Assert.False(result.Value.PageCount.HasValue);
+    }
+
+    [Theory]
+    [InlineData(null)] // Missing title.
+    [InlineData("")] // Empty title.
+    [InlineData("   ")] // White space title.
+    public void ToDomainValueObject_WhenTitleIsNullOrWhiteSpace_ShouldReturnTitleCannotBeEmptyError(string? title)
+    {
+        // Arrange
+        WrittenContentMetadataDto dto = _writtenContentMetadataDtoFixture.Create(title: title, includeTitle: title is not null);
+
+        // Act
+        Result<WrittenContentMetadata> result = dto.ToDomainValueObject();
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(Errors.Metadata.TitleCannotBeEmpty, result.FirstError);
+    }
+
+    [Fact]
+    public void ToDomainValueObject_WhenReleaseInfoIsMissing_ShouldReturnReleaseInfoCannotBeNullError()
+    {
+        // Arrange
+        WrittenContentMetadataDto dto = _writtenContentMetadataDtoFixture.Create(includeReleaseInfo: false);
+
+        // Act
+        Result<WrittenContentMetadata> result = dto.ToDomainValueObject();
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(Errors.Metadata.ReleaseInfoCannotBeNull, result.FirstError);
+    }
+
+    [Fact]
+    public void ToDomainValueObject_WhenGenresAndTagsAreMissing_ShouldMapWithoutCollections()
+    {
+        // Arrange
+        WrittenContentMetadataDto dto = _writtenContentMetadataDtoFixture.Create(includeGenres: false, includeTags: false);
+
+        // Act
+        Result<WrittenContentMetadata> result = dto.ToDomainValueObject();
+
+        // Assert
+        Assert.False(result.IsFailure);
+        Assert.Empty(result.Value.Genres);
+        Assert.Empty(result.Value.Tags);
     }
 
     [Fact]

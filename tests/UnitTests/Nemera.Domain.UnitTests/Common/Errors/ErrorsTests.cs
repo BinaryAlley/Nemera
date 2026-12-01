@@ -1,8 +1,8 @@
 #region ========================================================================= USING =====================================================================================
-using DomainErrors = Nemera.Domain.Common.Errors.Errors;
 using Nemera.Domain.Common.Primitives;
 using Nemera.Domain.SharedKernel.Common.Enums.Primitives;
 using System.Diagnostics.CodeAnalysis;
+using DomainErrors = Nemera.Domain.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Domain.UnitTests.Common.Errors;
@@ -91,8 +91,7 @@ public class ErrorsTests
     {
         // Assert
         // The count assertion fails when an error is added or removed, reminding to update the assertions below.
-        Assert.Equal(31, typeof(DomainErrors.Metadata).GetProperties().Length);
-        AssertError(DomainErrors.Metadata.MetadataCannotBeNull, ErrorType.Validation);
+        Assert.Equal(30, typeof(DomainErrors.Metadata).GetProperties().Length);
         AssertError(DomainErrors.Metadata.TitleCannotBeEmpty, ErrorType.Validation);
         AssertError(DomainErrors.Metadata.TitleMustBeMaximum255CharactersLong, ErrorType.Validation);
         AssertError(DomainErrors.Metadata.OriginalTitleMustBeMaximum255CharactersLong, ErrorType.Validation);

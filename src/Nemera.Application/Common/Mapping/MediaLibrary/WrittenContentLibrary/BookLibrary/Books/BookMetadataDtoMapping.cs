@@ -1,15 +1,15 @@
 #region ========================================================================= USING =====================================================================================
+using Nemera.Application.Common.Mapping.MediaLibrary.WrittenContentLibrary.Common;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Domain.Common.Primitives;
-using Nemera.Domain.Common.ValueObjects.Metadata;
 using Nemera.Domain.Core.BoundedContexts.WrittenContentLibraryBoundedContext.BookLibraryAggregate;
 using Nemera.Domain.Core.BoundedContexts.WrittenContentLibraryBoundedContext.BookLibraryAggregate.Entities;
 using Nemera.Domain.Core.BoundedContexts.WrittenContentLibraryBoundedContext.BookLibraryAggregate.ValueObjects;
 using Nemera.Domain.SharedKernel.Common.Enums.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.Common;
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Common.Mapping.MediaLibrary.WrittenContentLibrary.BookLibrary.Books;
@@ -27,62 +27,10 @@ public static class BookMetadataDtoMapping
     /// <returns>An <see cref="Result{TValue}"/> representing either a successful operation, or an error.</returns>
     public static Result<Success> ApplyMetadata(this Book book, BookMetadataDto metadata)
     {
-        if (string.IsNullOrWhiteSpace(metadata.Title))
-            return Domain.Common.Errors.Errors.Metadata.TitleCannotBeEmpty;
-        if (metadata.ReleaseInfo is null)
-            return Domain.Common.Errors.Errors.Metadata.ReleaseInfoCannotBeNull;
+        if (metadata.Metadata is null)
+            return ApplicationErrors.Metadata.MetadataCannotBeNull;
 
-        Result<ReleaseInfo> releaseInfoResult = ReleaseInfo.Create(
-            Optional<DateOnly>.FromNullable(metadata.ReleaseInfo.OriginalReleaseDate),
-            Optional<int>.FromNullable(metadata.ReleaseInfo.OriginalReleaseYear),
-            Optional<DateOnly>.FromNullable(metadata.ReleaseInfo.ReReleaseDate),
-            Optional<int>.FromNullable(metadata.ReleaseInfo.ReReleaseYear),
-            Optional<ReleaseCountry>.FromNullable(metadata.ReleaseInfo.ReleaseCountry),
-            Optional<string>.FromNullable(metadata.ReleaseInfo.ReleaseVersion)
-        );
-        if (releaseInfoResult.IsFailure)
-            return releaseInfoResult.Errors;
-
-        List<Result<Genre>> domainGenresResult = metadata.Genres is not null
-            ? [.. metadata.Genres.Select(genre => Genre.Create(genre.Name!))]
-            : [];
-        List<Error> genresErrors = [.. domainGenresResult.Where(genreResult => genreResult.IsFailure).SelectMany(genreResult => genreResult.Errors)];
-        if (genresErrors.Count != 0)
-            return genresErrors;
-
-        List<Result<Tag>> domainTagsResult = metadata.Tags is not null
-            ? [.. metadata.Tags.Select(tag => Tag.Create(tag.Name!))]
-            : [];
-        List<Error> tagsErrors = [.. domainTagsResult.Where(tagResult => tagResult.IsFailure).SelectMany(tagResult => tagResult.Errors)];
-        if (tagsErrors.Count != 0)
-            return tagsErrors;
-
-        Optional<LanguageInfo> languageInfo = Optional<LanguageInfo>.None();
-        if (metadata.Language is not null && metadata.Language.LanguageCode is not null && metadata.Language.LanguageName is not null)
-            languageInfo = LanguageInfo.Create(
-                metadata.Language.LanguageCode,
-                metadata.Language.LanguageName,
-                Optional<string>.FromNullable(metadata.Language.NativeName));
-
-        Optional<LanguageInfo> originalLanguageInfo = Optional<LanguageInfo>.None();
-        if (metadata.OriginalLanguage is not null && metadata.OriginalLanguage.LanguageCode is not null && metadata.OriginalLanguage.LanguageName is not null)
-            originalLanguageInfo = LanguageInfo.Create(
-                metadata.OriginalLanguage.LanguageCode,
-                metadata.OriginalLanguage.LanguageName,
-                Optional<string>.FromNullable(metadata.OriginalLanguage.NativeName));
-
-        Result<WrittenContentMetadata> writtenContentMetadataResult = WrittenContentMetadata.Create(
-            metadata.Title,
-            Optional<string>.FromNullable(metadata.OriginalTitle),
-            Optional<string>.FromNullable(metadata.Description),
-            releaseInfoResult.Value,
-            [.. domainGenresResult.Select(genreResult => genreResult.Value)],
-            [.. domainTagsResult.Select(tagResult => tagResult.Value)],
-            languageInfo,
-            originalLanguageInfo,
-            Optional<string>.FromNullable(metadata.Publisher),
-            Optional<int>.FromNullable(metadata.PageCount)
-        );
+        Result<WrittenContentMetadata> writtenContentMetadataResult = metadata.Metadata.ToDomainValueObject();
         if (writtenContentMetadataResult.IsFailure)
             return writtenContentMetadataResult.Errors;
 

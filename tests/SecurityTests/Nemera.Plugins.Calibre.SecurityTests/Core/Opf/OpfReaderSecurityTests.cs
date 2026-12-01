@@ -1,11 +1,11 @@
 #region ========================================================================= USING =====================================================================================
+using Microsoft.Extensions.DependencyInjection;
 using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Plugins.Calibre.Core;
 using Nemera.Plugins.Calibre.Core.Opf;
 using Nemera.Plugins.Contracts.Core.Metadata;
-using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -41,7 +41,7 @@ public class OpfReaderSecurityTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Null(((BookMetadataDto)result!).Title);
+            Assert.Null(((BookMetadataDto)result!).Metadata!.Title);
         }
         finally
         {
@@ -65,7 +65,7 @@ public class OpfReaderSecurityTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Null(((BookMetadataDto)result!).Title);
+            Assert.Null(((BookMetadataDto)result!).Metadata!.Title);
         }
         finally
         {
@@ -89,7 +89,7 @@ public class OpfReaderSecurityTests
 
             // Assert
             Assert.NotNull(result);
-            Assert.Null(((BookMetadataDto)result!).Title);
+            Assert.Null(((BookMetadataDto)result!).Metadata!.Title);
         }
         finally
         {
@@ -113,7 +113,7 @@ public class OpfReaderSecurityTests
             // Assert
             // A malformed OPF must be swallowed and must not leak an exception to the caller.
             Assert.NotNull(result);
-            Assert.Null(((BookMetadataDto)result!).Title);
+            Assert.Null(((BookMetadataDto)result!).Metadata!.Title);
         }
         finally
         {

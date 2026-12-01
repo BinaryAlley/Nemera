@@ -15,11 +15,6 @@ public static partial class Errors
     public static class Metadata
     {
         /// <summary>
-        /// Gets the error that reports that the metadata of a media item cannot be <see langword="null"/>.
-        /// </summary>
-        public static Error MetadataCannotBeNull => Error.Validation(description: nameof(MetadataCannotBeNull));
-
-        /// <summary>
         /// Gets the error that reports that the title of a media item cannot be empty.
         /// </summary>
         public static Error TitleCannotBeEmpty => Error.Validation(description: nameof(TitleCannotBeEmpty));

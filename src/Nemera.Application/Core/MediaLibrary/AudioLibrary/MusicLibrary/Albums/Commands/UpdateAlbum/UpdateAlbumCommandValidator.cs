@@ -3,6 +3,7 @@ using Nemera.Application.Common.Infrastructure.Validation;
 using Nemera.Application.Common.Utilities;
 using Nemera.Domain.Common.Errors;
 using System;
+using ApplicationErrors = Nemera.Application.Common.Errors.Errors;
 #endregion
 
 namespace Nemera.Application.Core.MediaLibrary.AudioLibrary.MusicLibrary.Albums.Commands.UpdateAlbum;
@@ -50,7 +51,7 @@ public class UpdateAlbumCommandValidator : AbstractValidator<UpdateAlbumCommand>
         // Validates the metadata of the album: title, lengths, release types and status, disc and track counts, release information, languages, genres and tags.
         RuleFor(command => command.Metadata)
             .NotNull()
-            .WithError(Errors.Metadata.MetadataCannotBeNull)
+            .WithError(ApplicationErrors.Metadata.MetadataCannotBeNull)
             .ChildRules(metadata =>
             {
                 metadata.RuleFor(m => m!.Title)

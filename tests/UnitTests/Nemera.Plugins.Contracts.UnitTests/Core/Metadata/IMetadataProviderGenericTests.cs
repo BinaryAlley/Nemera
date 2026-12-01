@@ -2,6 +2,7 @@
 using Nemera.Contracts.DTO.Common;
 using Nemera.Contracts.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.Common;
+using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary;
 using Nemera.Contracts.Fixtures.Core.DTO.MediaLibrary.WrittenContentLibrary.BookLibrary;
 using Nemera.Domain.SharedKernel.Common.Enums.MediaLibrary;
 using Nemera.Plugins.Contracts.Core.Metadata;
@@ -22,6 +23,7 @@ public class IMetadataProviderGenericTests
 {
     private readonly BookMetadataLookupDtoFixture _bookMetadataLookupDtoFixture = new();
     private readonly BookMetadataDtoFixture _bookMetadataDtoFixture = new();
+    private readonly WrittenContentMetadataDtoFixture _writtenContentMetadataDtoFixture = new();
     private readonly OtherMetadataLookupDtoFixture _otherMetadataLookupDtoFixture = new();
 
     [Fact]
@@ -30,7 +32,7 @@ public class IMetadataProviderGenericTests
         // Arrange
         BookMetadataLookupDto lookup = _bookMetadataLookupDtoFixture.Create();
         CancellationToken cancellationToken = CancellationToken.None;
-        BookMetadataDto expectedMetadata = _bookMetadataDtoFixture.Create(title: "Search Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false, includeFormat: false, includeVolumeNumber: false);
+        BookMetadataDto expectedMetadata = _bookMetadataDtoFixture.Create(metadata: _writtenContentMetadataDtoFixture.Create(title: "Search Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false), includeFormat: false, includeVolumeNumber: false);
         TestBookMetadataProvider provider = new(expectedMetadata);
         IMetadataProvider baseProvider = provider;
 
@@ -50,7 +52,7 @@ public class IMetadataProviderGenericTests
         // Arrange
         BookMetadataLookupDto lookup = _bookMetadataLookupDtoFixture.Create();
         CancellationToken cancellationToken = CancellationToken.None;
-        BookMetadataDto expectedMetadata = _bookMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false, includeFormat: false, includeVolumeNumber: false);
+        BookMetadataDto expectedMetadata = _bookMetadataDtoFixture.Create(metadata: _writtenContentMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false), includeFormat: false, includeVolumeNumber: false);
         TestBookMetadataProvider provider = new(expectedMetadata);
         IMetadataProvider baseProvider = provider;
 
@@ -68,7 +70,7 @@ public class IMetadataProviderGenericTests
     {
         // Arrange
         MetadataLookupDto otherLookup = _otherMetadataLookupDtoFixture.Create();
-        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(title: "Search Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false, includeFormat: false, includeVolumeNumber: false));
+        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(metadata: _writtenContentMetadataDtoFixture.Create(title: "Search Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false), includeFormat: false, includeVolumeNumber: false));
         IMetadataProvider baseProvider = provider;
 
         // Act
@@ -84,7 +86,7 @@ public class IMetadataProviderGenericTests
     {
         // Arrange
         MetadataLookupDto otherLookup = _otherMetadataLookupDtoFixture.Create();
-        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false, includeFormat: false, includeVolumeNumber: false));
+        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(metadata: _writtenContentMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false), includeFormat: false, includeVolumeNumber: false));
         IMetadataProvider baseProvider = provider;
 
         // Act
@@ -99,7 +101,7 @@ public class IMetadataProviderGenericTests
     public void LookupType_WhenReadThroughBaseInterface_ShouldReturnTypedLookupType()
     {
         // Arrange
-        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false, includeFormat: false, includeVolumeNumber: false));
+        TestBookMetadataProvider provider = new(_bookMetadataDtoFixture.Create(metadata: _writtenContentMetadataDtoFixture.Create(title: "Exact Result", includeReleaseInfo: false, includeGenres: false, includeTags: false, includeLanguage: false), includeFormat: false, includeVolumeNumber: false));
         IMetadataProvider baseProvider = provider;
 
         // Act
